@@ -6,9 +6,11 @@
 | Ready | Install Klemme15 | Installed 0.99.54, demo and vehicle scan work; release checksum not yet verified |
 | Ready | Document spare CCC | Record non-identifying hardware revisions |
 | Done | Early E90 transport | D-CAN confirmed on this 2006 car ([case study](docs/case-study.md)) |
-| Research | Read vehicle order and CCC coding | Preserve original read-only backups |
-| Ready | CID power and LVDS | CID powered (14.2 V), reports "No LVDS signal"; inspect LVDS cable and connectors |
+| Ready | CID power and LVDS | CID powered (14.2 V), reports "No LVDS signal"; inspect LVDS cable and connectors ([guide](docs/lvds-inspection.md)) |
 | Research | EDIABAS mode | Working for CID and most modules; CCC (0x63/0xA0/0x62) not yet reached |
+| Ready (after LVDS) | Read CCC coding and compare with vehicle order (read-only) | CCC reached in EDIABAS mode; CCC identification, software version, coding data and stored VIN read; vehicle order (FA) read from CAS/FRM; offline comparison recorded; original coding backed up. No writes. |
+| Planned | CCC coding (only if a mismatch is found) | Reviewed plan: NCS Expert with matching data or a specialist with ISTA/P; stabilized support supply; recovery plan; owner performs any write |
+| Planned | CCC video output | If cable and coding check out: specialist test/repair of CCC video output, or compatible known-good CCC |
 | Planned | Bench harness | Reviewed pinout, fused supply, current limit |
 | Planned | AI diagnostic analysis | Offline, read-only analysis of sanitized logs |
 | Planned | Restore display | Stable 8.8-inch display and audio |
