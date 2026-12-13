@@ -11,6 +11,6 @@
 - Vehicle identification result: E9x 325xi identified; VIN read (withheld)
 - Modules responding: 15/45 ignition on, engine off; 18/45 engine running
 - Observations: Before driver install the device enumerated with Problem Code 28. USB serial string is a generic value typical of clone FT232R chips; chip authenticity unverified, but data transfer works with CDM 2.12.36.20. Results in [case study](case-study.md#scan-001--2026-12-13-klemme15-09954-native-mode-read-only).
-- Next action: Verify Klemme15 release checksum; set up EDIABAS mode.
+- Next action: Verify Klemme15 release checksum; EDIABAS mode subsequently worked for CID, but CCC access remains unresolved.
 
 Status: **validated for read-only D-CAN communication.** No writes performed. No faults cleared.
