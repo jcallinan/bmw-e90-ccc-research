@@ -8,3 +8,6 @@ logs/
 *.bin
 .env
 
+
+# Third-party driver packages (proprietary; download from vendor)
+drivers/

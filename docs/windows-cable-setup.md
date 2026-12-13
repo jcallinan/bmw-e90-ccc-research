@@ -22,3 +22,17 @@ Inspect the script first. If policy blocks it, do not bypass organizational poli
 
 ## Record
 Use [test template](cable-test-template.md). Do not publish serial numbers, VINs or unredacted logs.
+
+## Driver reference
+Known working enumeration (see [cable test 001](cable-test-001.md)):
+- Package: FTDI CDM v2.12.36.20 WHQL Certified
+- Source: <https://ftdichip.com/wp-content/uploads/2025/03/CDM-v2.12.36.20-WHQL-Certified.zip> (linked from the [FTDI VCP drivers page](https://ftdichip.com/drivers/vcp-drivers/))
+- SHA-256 of zip as downloaded 2026-12-13: `E8EBF401D06994183694D78E5855ED5AB026BDFA8C3D4E4CCDE09EC238A0EAF1` (computed locally; FTDI does not publish a checksum, so this only detects changes since our download)
+- `ftdibus.cat` signature: valid, Microsoft Windows Hardware Compatibility Publisher
+- Windows Update installed the same version automatically; manual install was not required.
+
+Manual install, if needed (elevated prompt, from extracted folder):
+```powershell
+pnputil /add-driver "<extracted folder>\*.inf" /install
+```
+Do not commit driver packages; `drivers/` is git-ignored.
