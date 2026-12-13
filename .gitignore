@@ -1,0 +1,10 @@
+# Private vehicle data
+private/
+logs/
+*.k15log
+*.k15
+*.trc
+*.TRC
+*.bin
+.env
+
