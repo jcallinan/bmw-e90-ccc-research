@@ -155,6 +155,18 @@ Command, to be run only after the read-only results are reviewed and this plan i
 - **Part 9239231:** no public listing found, so the unit's intended model and fitment can't be confirmed online. Check it in a BMW parts catalogue (ETK) or with a dealer.
 - **Test picture:** no public report found of anyone using `STEUERN_TESTBILD_FARBFLAECHE`. The only evidence is BMW's INPA script.
 
+## Coding the CCC: what's on disk (checked 2026-12-13)
+
+The owner bought this CCC online, so it is not coded to this car. It's probably coded to its donor car, or blank if it's a remanufactured unit. The read-only plan's `C_FG_LESEN` will show which. Klemme15 can't code it: it limits coding to comfort modules and doesn't do VIN or vehicle-order coding. The usual tool is NCS Expert, coding the CCC parts (forum-reported: CAPPL, CHOST, CGATE, CAUD, CTUNE) from the car's vehicle order.
+
+What the owner's INPA package contains (`private/INPA`, archives listed offline, nothing installed or run):
+- **NCS Expert program:** yes. `03_Step_3/Archive/NCS_CFG.LZH`, build dated 2005-06-29.
+- **Coding data:** **none.** `NCS_RUN.LZH` holds an empty `NCSEXPER\DATEN` folder (one `EMPTY.TXT`). No archive has an `E89` (E8x/E9x family) data set.
+- **Coding programs (`cabi_prg.LZH`, April 2006, 297 files):** many modules, but none for the CCC parts. `E89X.PRG` (the chassis file NCS uses for this family) is in `SGBD_E90.LZH`.
+- **`01_Step1/NFS`:** a 2003 installer, older than the E90.
+
+**Conclusion:** the CCC can't be coded with what's on disk. Coding needs E89 coding data new enough to recognise a 2010-built unit, so data from 2010 or later. It probably also needs a newer NCS Expert than this 2005 build. Exact versions depend on the unit's software versions from the read-only plan (`IDENT`). The alternatives are a mobile coder, a remote coding service using the owner's cable, or a shop with ISTA. Any coding is a write: owner-run, engine off with a battery charger connected, backup first, under a written plan. An AI never sends it.
+
 ## Review of the proposed diagnostic workbench
 
 These are the features from the proposed C# "CCC/CID Diagnostic Workbench", checked against the inventory:
