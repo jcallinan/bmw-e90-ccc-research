@@ -58,18 +58,20 @@ Module description files: English SGBD/group files extracted from the owner's le
 - **CID: variant CID_90, part 9114361, HW 14, SW 0.17.231.** BMW text for A468 from CID_90: **"No LVDS signal"** (active). A46D: "Function error CID due to reset of head unit" (stored).
 - **CID readings:** 12 V supply 14.18 V; circuit board 43 °C; backlight sensor 38 °C; backlight PWM 997; external (cluster) photo sensor 1, internal photo sensor 0.
 - **Owner observation at the same time:** screen completely black in darkness, no visible backlight glow. The owner has previously seen a brief white flash at power-up.
-- **Logic7 amplifier (AMP_60):** no faults; MOST light level "full luminous power"; 36 °C. The MOST ring to the amplifier is healthy, consistent with working audio.
+- **Logic7 amplifier (AMP_60):** no faults; MOST light level "full luminous power"; 36 °C. This supports working audio delivery to the amplifier, not proof of complete MOST network health.
 - **Head unit, CCCA, MOSTGW, ASK:** not queried in EDIABAS mode (recorded as no response with zero elapsed time), although the head unit, CCCA and MOSTGW answered in native mode minutes earlier. The `D_MMI`, `D_CCC` and `D_MOSTGW` group files are present. Cause unknown: Klemme15 marks these addresses as unverified for E9x; a head unit reset during discovery is also possible.
 - CAS A114 (ELV, steering lock communication) changed from stored to **active**. Not CCC-related, but a known E90 no-start risk.
 - Also present in a native-mode scan at 16:49: MOSTGW answered (part 9239242, manufactured 2010-06-11, no faults).
 - No faults cleared.
 
 ### Interpretation (hypothesis, not diagnosis)
-The CID is powered, warm, communicating and reports **no LVDS signal** from the head unit, while the head unit logs no video fault and its MOST audio link is healthy. This points away from "CID dead" and toward the **LVDS link (cable/connectors) or the CCC video output**.
+The CID is powered, warm, communicating and reports **no LVDS signal** from the head unit, while the head unit logs no video fault and its audio path works. This establishes that the CID is not completely unresponsive; prioritize the **LVDS link (cable/connectors) or the CCC video output**.
 
 Open question: the CID reports a backlight PWM of 997, yet the screen shows no glow. Either the CID blanks its backlight when it has no video input (the white flash at power-up shows the backlight can light), or the PWM value is a setpoint and the backlight itself has failed. This doesn't change the next step, because the LVDS fault is reported independently of the backlight.
 
 A46D supports the reported head unit resets.
+
+Owner update: both LVDS ends may have been reseated years ago, but this is unverified. A new compatible cable is being considered as a controlled substitution; no purchase or test has occurred yet.
 
 ## Next steps
 1. Inspect the LVDS cable and both connectors (CCC and CID) following [LVDS inspection](lvds-inspection.md), ignition off, battery handling per BMW procedure: seating, bent pins, corrosion, cable damage behind the dash.
