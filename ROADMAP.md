@@ -3,18 +3,21 @@
 | Status | Task | Acceptance criteria |
 |---|---|---|
 | Done | Locate existing K+DCAN cable | Found; FTDI VID/PID 0403/6001 on COM3 ([test 001](docs/cable-test-001.md)) |
-| Ready | Install Klemme15 | Installed 0.99.54, demo and vehicle scan work; release checksum not yet verified |
-| Ready | Document spare CCC | Record non-identifying hardware revisions |
+| Done | Install Klemme15 | Installed 0.99.54, demo and vehicle scan work; release checksum not yet verified |
+| Done | Document spare CCC | Record non-identifying hardware revisions |
 | Done | Early E90 transport | D-CAN confirmed on this 2006 car ([case study](docs/case-study.md)) |
 | Ready | CID power and LVDS | CID powered (14.2 V), reports "No LVDS signal"; inspect LVDS cable and connectors ([guide](docs/lvds-inspection.md)) |
 | Research | EDIABAS mode | Working for CID and most modules; CCC (0x63/0xA0/0x62) not yet reached |
 | Ready (after LVDS) | Read CCC coding and compare with vehicle order (read-only) | CCC reached in EDIABAS mode; CCC identification, software version, coding data and stored VIN read; vehicle order (FA) read from CAS/FRM; offline comparison recorded; original coding backed up. No writes. |
 | Planned | CCC coding (only if a mismatch is found) | Reviewed plan: NCS Expert with matching data or a specialist with ISTA/P; stabilized support supply; recovery plan; owner performs any write |
+| Ready | Substitute LVDS cable | Verify 61126935686 against VIN and connectors; test temporary routing; record screen and A468 before/after |
 | Planned | CCC video output | If cable and coding check out: specialist test/repair of CCC video output, or compatible known-good CCC |
 | Planned | Bench harness | Reviewed pinout, fused supply, current limit |
 | Planned | AI diagnostic analysis | Offline, read-only analysis of sanitized logs |
 | Planned | Restore display | Stable 8.8-inch display and audio |
 | Planned | Verify sleep | Measure standby current after sleep |
 | Planned | Digital audio | Confirm compatible MOST interface |
+
+Pending: verify release checksum; select project license with maintainer; document actual diagnostic cable photos.
 
 No firmware flashing until hardware, recovery plan and stabilized supply are validated.
