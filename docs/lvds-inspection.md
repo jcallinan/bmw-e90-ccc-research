@@ -20,7 +20,7 @@
 | CCC→CID connector | Rectangular **10-pin** LVDS plug with a metal shield and a locking clip | Forum and vendor sources; reasonable |
 | CIC connector (for comparison) | Round 4-pin HSD | Forum sources; reasonable |
 | Connector colour | Not documented | **Unconfirmed** |
-| Cable part number | One forum post suggests 6935686 | **Unconfirmed**: verify against your car on RealOEM before buying |
+| Cable part number | **61 12 6 935 686**, "Connecting line CCC / CID". A separate cable, not part of the main harness. A BMW dealer catalogue lists the 2006 325xi sedan in its fitment | Dealer catalogue; good. See [replacement cable](#replacement-cable) |
 | Cable routing behind dash | Not documented | **Unconfirmed** |
 | Screw types | BMW says "Torx" for the CID. A DIY guide says Phillips for the CCC; another says T10/T20 | **Unconfirmed**: have T10, T20, T25 and a Phillips #2 ready |
 
@@ -76,6 +76,20 @@ Add an entry to the case study and the photo log covering:
 1. **Swap in a known-good LVDS cable**, confirming the part number for a CCC car first. This is the cheapest decisive test.
 2. If a new cable doesn't help, the leading suspect becomes the **CCC video output**. The spare CCC isn't a drop-in test: a replacement CCC needs coding, and the spare's compatibility is unverified. Plan it separately.
 3. Only after that, consider the CID itself.
+
+## Replacement cable
+Researched 2026-12-13. Prices change, so check them before buying.
+
+| Option | Details | Price seen |
+|---|---|---|
+| **New genuine BMW (recommended)** | 61126935686 "Connecting line CCC / CID", [BMWPartsDeal](https://www.bmwpartsdeal.com/parts/bmw-connecting_line_ccc_cid-61126935686.html). Fitment lists the 2006 325xi E90. Also listed by [ECS](https://www.ecstuning.com/b-genuine-bmw-parts/connecting-line/61126935686/) and [Turner](https://www.turnermotorsport.com/p-138368-61126935686-genuine-bmw-part/) | about $51 (MSRP $63) |
+| Used OEM pull | eBay listings labelled 6935686 from E90/E9x cars. Check the label in the seller's photos, because some sellers mix CCC cable numbers | about $20–45 (from search snippets, unconfirmed) |
+| Aftermarket, last resort | PEMP 10-pin LVDS cable for "Professional CCC (2 DIN)". The length isn't stated, and it must be plugged in the orientation shown | about $20–49 (unconfirmed) |
+
+**Don't buy:**
+- CIC or NBT "LVDS" cables with round HSD/Fakra connectors (for example 61119185171). They don't fit the CCC's rectangular plug.
+- The E70 X5/X6 cable (61129195760). It's a different, probably longer cable.
+- E60 cables, unless their fitment is confirmed for the E90.
 
 ## References and pictures
 The pictures are **links, not copies**. They belong to BMW AG, the sites that host them, or the people who posted them.

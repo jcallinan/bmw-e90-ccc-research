@@ -24,7 +24,7 @@ A donor CCC plays FM and CDs through Logic7 reliably, but the original display f
 - [Case study](docs/case-study.md)
 - [Vehicle condition snapshot](docs/vehicle-condition.md)
 - [LVDS cable inspection](docs/lvds-inspection.md)
-- [Photo gallery](docs/gallery.md)
+- [Photo gallery](docs/gallery.md) and [spare CCC photos](docs/ccc-photo-gallery.md)
 - [Contributing](CONTRIBUTING.md)
 - [Safety](SAFETY.md)
 
