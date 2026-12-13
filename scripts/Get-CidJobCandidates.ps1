@@ -54,9 +54,11 @@ if (-not $jobs) {
 }
 
 function Get-JobClass($j) {
-    $all = "$($j.Name) $($j.Comments -join ' ')"
+    $comments = $j.Comments -join ' '
     # Checked first so that anything that writes, clears, flashes, resets or changes modes is never labelled read-only.
-    if ($all -match 'SCHREIBEN|LOESCHEN|FLASH_|AUTHENTISIERUNG|_SETZEN|RESET|ENERGIESPARMODE|SLEEP_MODE|NORMALER_DATENVERKEHR|DIAGNOSE_MODE|CODIER|WriteMemory|WriteData|ECUReset|ClearDiagnostic') {
+    # Names catch write jobs (including coding writes C_*_SCHREIBEN / C_*_AUFTRAG); comments catch write services.
+    if ($j.Name -match 'SCHREIBEN|LOESCHEN|FLASH|AUTHENTISIERUNG|_SETZEN|RESET|ENERGIESPARMODE|SLEEP_MODE|NORMALER_DATENVERKEHR|DIAGNOSE_MODE|_AUFTRAG$|^SET_|GENERATE|REMOTE|SWL|BOOT' -or
+        $comments -match '(?i)WriteMemory|WriteData|ECUReset|ClearDiagnostic|RequestDownload|TransferData') {
         return 'DO NOT RUN: write/clear/reset/mode'
     }
     if ($j.Name -like 'STEUERN*') { return 'ACTUATOR: needs reviewed test plan' }

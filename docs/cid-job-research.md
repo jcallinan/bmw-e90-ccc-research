@@ -92,7 +92,66 @@ It was never asked. In both EDIABAS scans (16:55 and 17:01), every module that f
 
 The screenshots (all 29 reviewed 2026-12-13) agree with this. In EDIABAS mode the Readings page lists 15 modules with no head unit, JBE, FZD or seat module, and gives no reason. The Readings page runs one BMW job per row (Read, Watch, Auto-refresh), but only for modules in that list, so it can't reach the CCC. The Tests, Service, Coding and Expert pages haven't been opened or photographed. Check them for a way to pick an SGBD such as `CCCA60` directly before writing any code.
 
+**Cause confirmed from Klemme15's source code** (2026-12-13, `src/Klemme15.Ediabas/EdiabasBackend.cs` and `src/Klemme15.Core/VehicleScanner.cs` on GitHub). Before a quick test in EDIABAS mode, Klemme15 sends one broadcast asking which modules are fitted. It then asks only the modules that answered: `if (_present is { } present && !present.Contains(ecu.Address) && !ecu.IsEngine) return null;`, which the scanner records as "no response". The CCC modules, JBE and SMFA didn't answer that broadcast, so they were never asked individually.
+
 The reference set has no `D_0063.GRP` or `D_0062.GRP` (both reference sets on disk lack them). `D_MMI`, `D_CCC`, `D_MOSTGW` and `D_00A0` are present. Missing group files don't explain the pattern: the CID answered although `D_0073.GRP` is also missing, and the JBE was skipped although `D_0000.GRP` and `D_ZGM.GRP` are present.
+
+## Reading the CCC directly (Klemme15 command line)
+
+Klemme15's command-line tool (`cli\klemme15.exe` in the release zip) can run one named job from a named module file: `klemme15 job <sgbd> <job> [args] --ediabas <Ecu folder> --port COM3`. This doesn't go through the quick test's module list, so it should reach the CCC (unverified until tried). Arguments after the job name are joined with `;`.
+
+**Safety:** the `job` command blocks only flashing, keys/immobiliser, mileage writes and key-module (CAS) writes. It does **not** block coding writes, actuator jobs or fault clearing, and it doesn't ask for confirmation (source: `src/Klemme15.Core/JobPolicy.cs`). Even listing jobs connects to the cable. Run only the commands below, copied exactly.
+
+### Read-only plan (owner runs it; ignition on, engine off, battery charged or on a charger)
+
+```powershell
+$k15 = "$env:USERPROFILE\Downloads\Klemme15-v0.99.54-win-x64\Klemme15-v0.99.54-win-x64\cli\klemme15.exe"
+$ecu = "C:\gh\bmw-e90-ccc-research\private\Ecu"
+$out = "C:\gh\bmw-e90-ccc-research\private\ccc-read-$(Get-Date -Format yyyyMMdd-HHmm).txt"
+$jobs = @(
+  'CCC_60 IDENT', 'CCCA60 IDENT', 'CCCG60 IDENT',                    # reachable? software versions
+  'CCC_60 C_FG_LESEN', 'CCCA60 C_FG_LESEN', 'CCCG60 C_FG_LESEN',     # VIN stored in each part (7 characters)
+  'CCC_60 C_CI_LESEN', 'CCCA60 C_CI_LESEN', 'CCCG60 C_CI_LESEN',     # coding index
+  'CCC_60 FS_LESEN', 'CCCA60 FS_LESEN', 'CCCG60 FS_LESEN',           # fault memory (read only)
+  'CCCA60 STATUS_AKTIVE_APPLIKATION', 'CCCA60 STATUS_LESEN_SYSTEM_AUDIO',
+  'CCCG60 STATUS_ALL_ADC_VALUES', 'CCCG60 STATUS_LUEFTER', 'CCCG60 STATUS_PWB_TEMP',
+  'CCCG60 STATUS_FOT_TEMP', 'CCCG60 STATUS_MOST_CONFIG', 'CCCG60 STATUS_GATEWAY_MOST_DEVICES'
+)
+foreach ($j in $jobs) {
+  "===== $j" | Tee-Object -FilePath $out -Append
+  $sgbd, $name = $j -split ' '
+  & $k15 job $sgbd $name --ediabas $ecu --port COM3 2>&1 | Tee-Object -FilePath $out -Append
+}
+```
+
+The output file is in `private/` because it contains the VIN. What to look at:
+- **`C_FG_LESEN`:** compare each part's 7 characters with the last 7 of the car's VIN (shown in Klemme15's scan report). Another car's VIN means the unit was never coded to this car. Blank or default values mean it was never coded at all.
+- **`STATUS_LESEN_SYSTEM_AUDIO`:** should say Logic7 / Top-HiFi for this car.
+- **`STATUS_AKTIVE_APPLIKATION`:** shows whether the application unit is running an application at all.
+- **`STATUS_ALL_ADC_VALUES`, `STATUS_LUEFTER` and the temperatures:** health of the CCC's internal supplies, fan and power board.
+- **`FS_LESEN` on CCC-A and the gateway:** any video, display or internal faults.
+
+`C_C_LESEN` (full coding data) needs a binary request buffer that NCS Expert builds. Leave the coding backup to NCS Expert.
+
+### Test picture (draft plan, not approved)
+
+Command, to be run only after the read-only results are reviewed and this plan is approved: `& $k15 job CCCA60 STEUERN_TESTBILD_FARBFLAECHE 255 0 0 --ediabas $ecu --port COM3` (red, the same values BMW's INPA uses).
+- **Before:** ignition on, engine off, battery on a charger or above 12.5 V. Phone video of the screen running. Read `CID_90 FS_LESEN` first and note A468.
+- **Run once.** If `JOB_STATUS` isn't `OKAY`, stop; don't retry with other values.
+- **Way out:** no stop job exists. Turn the ignition off, lock the car and let it sleep (at least 15 minutes) before trying again. Don't use the reset jobs.
+- **After:** read `CID_90 FS_LESEN` and the CCC fault memories again (read only). Record whether a red screen appeared, and whether audio was affected.
+
+### What others have found (online search, 2026-12-13)
+
+- **Klemme15 docs and source** (GitHub, Expos-AI/Klemme15): explain the broadcast-based skip and the `job` command above. No issue has been filed about the CCC.
+- **EdiabasLib** (uholeschak/ediabaslib) offers the same capability in its console tool `EdiabasTest.exe` (`-s <sgbd> -j "JOB#args#results" -p COM3 --ifh=STD:OBD`). It's not needed, since Klemme15 already wraps EdiabasLib.
+- **Forums on used CCCs** (BimmerPost/E90Post; threads refuse automated reading, so this is from search summaries only):
+  - A used CCC has to be coded to the car, in five parts (CGATE, CHOST, CAUD, CTUNE, CAPPL), using NCS Expert.
+  - One owner reported no screen, sound or lights from a used unit until it was coded.
+  - FSC (navigation unlock) codes tied to the donor's VIN block navigation.
+  - No thread found confirms a fix for exactly "audio works, no picture". FSC reports describe a blocked navigation message, which implies a working screen, so a VIN mismatch alone may not explain a fully black screen. Our inference, not a finding.
+- **Part 9239231:** no public listing found, so the unit's intended model and fitment can't be confirmed online. Check it in a BMW parts catalogue (ETK) or with a dealer.
+- **Test picture:** no public report found of anyone using `STEUERN_TESTBILD_FARBFLAECHE`. The only evidence is BMW's INPA script.
 
 ## Review of the proposed diagnostic workbench
 
@@ -111,11 +170,11 @@ These are the features from the proposed C# "CCC/CID Diagnostic Workbench", chec
 
 ## Decision (2026-12-13)
 
-1. **Don't build the GUI workbench.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the CID status jobs. The one piece of code that might become justified is small: if Klemme15's Expert page can't address `CCC_60`, `CCCA60` and `CCCG60` directly, a console program on EdiabasLib that loads those files by name and runs only the read jobs listed above (plus the test picture, under its plan).
+1. **Don't build the GUI workbench.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the CID status jobs. No custom program is needed to reach the CCC: Klemme15's `job` command does it ([read-only plan](#read-only-plan-owner-runs-it-ignition-on-engine-off-battery-charged-or-on-a-charger)).
 2. **No backlight actuation.** The owner has seen the backlight come on (see above), so `STEUERN_HELLIGKEIT` and `STEUERN_LCD_POWER` are not needed and stay unused.
 3. **Revised 2026-12-13: the screen has never worked with the current CCC** (see [case study](case-study.md#interpretation-hypothesis-not-diagnosis)). That makes the CCC the leading suspect and the cable the least likely, so the order changes:
    1. **Reseat and inspect both connectors** ([LVDS inspection](lvds-inspection.md)). It's free, and the plugs have been disturbed several times.
-   2. **Reach the CCC files directly** (see [why the CCC didn't answer](#why-the-ccc-didnt-answer-in-ediabas-mode)). Start with Klemme15's Expert, Coding and Tests pages. Read only: the stored VIN and coding (`C_FG_LESEN`, `C_CI_LESEN`), faults, and gateway status.
+   2. **Run the [read-only plan](#read-only-plan-owner-runs-it-ignition-on-engine-off-battery-charged-or-on-a-charger)** with Klemme15's `job` command: the stored VIN and coding index, the coded audio system, faults, and gateway health.
    3. **Run BMW's test picture, under an owner-approved plan.** A colour on the screen means the cable and video hardware are fine and the problem is the CCC's coding or software. No picture leaves the cable and the CCC output both possible.
    4. **Substitute the 61126935686 cable** if the test picture shows nothing, or if the CCC can't be reached reasonably soon. It's cheap, but it's now less likely to be the fix.
 
