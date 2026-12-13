@@ -4,7 +4,7 @@
 2006 BMW 325xi E90; owner-reported CCC Professional, 8.8-inch CID and Logic7 MOST audio.
 
 ## Installed CCC
-Head unit part 9239231 (CI 13, manufactured 2010-06-11); application processor part 9239246. Read by Klemme15 on 2026-12-13. Not the spare below. CID part 9114361 (2005).
+Head unit part 9239231 (CI 13, manufactured 2010-06-11); application processor (0xA0) part 9239246; MOST/CAN gateway (0x62) part 9239242, same date. All three are parts of one CCC unit. Read by Klemme15 on 2026-12-13 (native mode). Not the spare below. CID part 9114361 (2005).
 
 ## Spare CCC
 Photograph transcription (verify against physical label): BMW 65 83 6 974 917; Siemens VDO A2C53117103; HW 9.2; June 2005 markings; rear 20 A fuse. Donor provenance unconfirmed. Serial numbers withheld.

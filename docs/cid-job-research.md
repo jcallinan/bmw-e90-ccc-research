@@ -57,7 +57,42 @@ The A468 and A46D freeze frames also carry a "current LCD lighting time" counter
 
 The flash is **an even glow with no BMW logo or other image** (owner, 2026-12-13). No video reaches the CID at any point, not even at start-up. That leaves three suspects: the LVDS cable and its connectors, the CCC's video output, and (less likely) the CID's video receiver. The CID side looks healthy: it is powered, communicating, its backlight works, and it correctly reports the missing signal. A fault that lost video only after start-up would have pointed to the CCC resetting; this one doesn't.
 
-The same script lists 85 jobs in `CCC_60.PRG`. That inventory hasn't been reviewed yet, and the CCC still doesn't answer in EDIABAS mode.
+## CCC module files
+
+The CCC appears on the diagnostic bus as three modules, and each has its own file. All three answered in native mode as parts of the same 2010 unit.
+
+| Address | Module | File (SHA-256 prefix) | Jobs | Part answering |
+|---|---|---|---|---|
+| 0x63 | CCC host (radio, drives, buttons) | `CCC_60.PRG` (`985B942D…`) | 85 | 9239231 |
+| 0xA0 | CCC-A application unit (navigation and the screen image) | `CCCA60.PRG` (`7F7651DD…`) | 94 | 9239246 |
+| 0x62 | CCC gateway (MOST/CAN, power board, fan) | `CCCG60.PRG` (`01BEFE17…`) | 105 | 9239242 |
+
+**The CCC can draw its own test picture.** `CCCA60` has `STEUERN_TESTBILD_FARBFLAECHE` (arguments: red, green, blue) and `STEUERN_TESTBILD_SPEZIAL` (a test picture number). The PRG documents them badly (purpose "?"). BMW's own INPA test screen for the CCC-A, though, has a "display test picture" menu using the first job. Its keys F1–F5 send `255;0;0` (red), `0;255;0` (green), `0;0;255` (blue), `255;255;255` (white) and `0;0;0` (black). That menu also has a reset key; there is no separate "stop" job, so how the picture ends (CCC reset, ignition cycle or timeout) is unverified. The job uses `$2E WriteDataByCommonIdentifier`, so the script labels it do-not-run until a plan is approved.
+
+What the test picture could show:
+- **The colour appears on the CID:** the CCC's video output, the cable and the CID all work. The fault is in the CCC's normal display path: software, coding, or the application unit not starting its graphics. A new cable wouldn't help.
+- **Nothing changes:** the cable and the CCC output are still both suspects, so the cable test is still needed.
+
+**Read-only jobs worth having once the CCC is reachable** (none read yet):
+- **Coding:** `C_FG_LESEN`, `C_CI_LESEN`, `C_C_LESEN` in all three files (stored VIN, coding index, coding data). This supports the roadmap's coding comparison.
+- **Fault memory:** `FS_LESEN`, `IS_LESEN` on CCC-A and the gateway. Native mode read the host's faults (E1CF only), and the CCC-A reported none.
+- **CCC-A:** `STATUS_AKTIVE_APPLIKATION` (which application is running), `STATUS_AUDIO`, `STATUS_MIXER`.
+- **Gateway:** `STATUS_ALL_ADC_VALUES` (internal 1.5 / 1.8 / 3.3 / 5 / 8 V supplies and supply voltage), `STATUS_LUEFTER` (fan speed), `STATUS_PWB_TEMP` and `STATUS_FOT_TEMP` (power board and fibre-optic temperatures), `STATUS_MOST_CONFIG`, `STATUS_GATEWAY_MOST_DEVICES`, `STATUS_EXT_ILLUMINATION`.
+- **Host:** `STATUS_DVD_TEMPERATURE`, `STATUS_DRIVE_CD`, `STATUS_DRIVE_DVD`.
+
+**Never run on this project:**
+- **Coding, flashing and resets:** all `C_*_SCHREIBEN` / `C_*_AUFTRAG` (coding writes), `SET_ENDE_CODIERUNG`, `SET_LOGISTIC_NR`, the `REQUEST_REMOTE_*` flash jobs, `GENERATE_FIB`, `SET_END_SWL`, `START_HIP_SW_LOADING`, `STEUERN_INTERNAL_RESET`, `STEUERN_RESET_CCC`, `STEUERN_RESET_HIP`, `STEUERN_BOOTMODE_HOST`, `STEUERN_RAD_ON`, `STEUERN_ZENTRALE_REGISTRY_SOLLKONFIGURATION` (overwrites the MOST default registry), `STEUERN_ABILITY_TO_WAKE`, `STEUERN_MOST_3DB`.
+- **Stored data:** `SCHREIBEN_*` (address book, personal data, phone numbers).
+- **Simulated sensors:** `STEUERN_PWB_TEMP` and `STEUERN_FOT_TEMP` (fake temperature readings), and `STEUERN_LUEFTER`.
+- **Self-tests:** `SELBSTTEST_*` and `SYSTEMTEST_*`. They're routines, not reads, and test number values above 0 are development-only.
+
+### Why the CCC "didn't answer" in EDIABAS mode
+
+It was never asked. In both EDIABAS scans (16:55 and 17:01), every module that failed was marked "no response" in under 10 ms, and no module failed after actually waiting for an answer. A real non-answer takes 0.3–2 s, as native mode shows. The same instant failure hit modules that are certainly fitted and answered in native mode: the junction box (JBE), the driver seat module (SMFA), and all three CCC modules. The roof module (FZD) failed instantly at 16:55 and answered normally at 17:01. So Klemme15 appears to choose the modules it will query before the scan and skip the rest. This says nothing about the CCC's health. Klemme15 keeps no log that shows the reason.
+
+The screenshots (all 29 reviewed 2026-12-13) agree with this. In EDIABAS mode the Readings page lists 15 modules with no head unit, JBE, FZD or seat module, and gives no reason. The Readings page runs one BMW job per row (Read, Watch, Auto-refresh), but only for modules in that list, so it can't reach the CCC. The Tests, Service, Coding and Expert pages haven't been opened or photographed. Check them for a way to pick an SGBD such as `CCCA60` directly before writing any code.
+
+The reference set has no `D_0063.GRP` or `D_0062.GRP` (both reference sets on disk lack them). `D_MMI`, `D_CCC`, `D_MOSTGW` and `D_00A0` are present. Missing group files don't explain the pattern: the CID answered although `D_0073.GRP` is also missing, and the JBE was skipped although `D_0000.GRP` and `D_ZGM.GRP` are present.
 
 ## Review of the proposed diagnostic workbench
 
@@ -76,10 +111,10 @@ These are the features from the proposed C# "CCC/CID Diagnostic Workbench", chec
 
 ## Decision (2026-12-13)
 
-1. **Don't build the GUI workbench, and don't write new code for now.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the status jobs.
+1. **Don't build the GUI workbench.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the CID status jobs. The one piece of code that might become justified is small: if Klemme15's Expert page can't address `CCC_60`, `CCCA60` and `CCCG60` directly, a console program on EdiabasLib that loads those files by name and runs only the read jobs listed above (plus the test picture, under its plan).
 2. **No backlight actuation.** The owner has seen the backlight come on (see above), so `STEUERN_HELLIGKEIT` and `STEUERN_LCD_POWER` are not needed and stay unused.
 3. **Next: the physical path.** Follow [LVDS inspection](lvds-inspection.md): reseat and inspect both connectors, then, if the screen is still dark, substitute the 61126935686 cable. This is now the main line of work; diagnostic software has done what it can for the CID.
-4. **If a new cable doesn't help**, the CCC video output is the leading suspect. Reaching the CCC in EDIABAS mode (identification, faults, coding) becomes the next software task.
+4. **In parallel, find a way to address the CCC files directly** (see [why the CCC didn't answer](#why-the-ccc-didnt-answer-in-ediabas-mode)). Start with read-only coding, faults and gateway status. Then, under an owner-approved plan, run BMW's test picture. If a colour appears, the cable and video hardware are fine and the fault is in the CCC's software or coding. If a new cable doesn't help either, this becomes the main line of work.
 
 ## Limitations
 

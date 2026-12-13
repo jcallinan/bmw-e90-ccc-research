@@ -59,7 +59,7 @@ Module description files: English SGBD/group files extracted from the owner's le
 - **CID readings:** 12 V supply 14.18 V; circuit board 43 °C; backlight sensor 38 °C; backlight PWM 997; external (cluster) photo sensor 1, internal photo sensor 0.
 - **Owner observation at the same time:** screen completely black in darkness, no visible backlight glow. The owner has previously seen a brief white flash at power-up.
 - **Logic7 amplifier (AMP_60):** no faults; MOST light level "full luminous power"; 36 °C. This supports working audio delivery to the amplifier, not proof of complete MOST network health.
-- **Head unit, CCCA, MOSTGW, ASK:** not queried in EDIABAS mode (recorded as no response with zero elapsed time), although the head unit, CCCA and MOSTGW answered in native mode minutes earlier. The `D_MMI`, `D_CCC` and `D_MOSTGW` group files are present. Cause unknown: Klemme15 marks these addresses as unverified for E9x; a head unit reset during discovery is also possible.
+- **Head unit, CCCA, MOSTGW, ASK:** not queried in EDIABAS mode. Corrected 2026-12-13 after re-reading both EDIABAS reports: every module marked "no response" failed in under 10 ms, and none failed after actually waiting. That includes modules that are certainly fitted and answered in native mode (JBE, SMFA, all three CCC modules). The roof module (FZD) was skipped at 16:55 and answered at 17:01. Klemme15 appears to choose which modules to query before the scan; the CCC was never sent a request. This is a tool behaviour, not a CCC finding. It isn't the unverified-address flag (JBE and SMFA are marked verified), a head unit reset (that couldn't produce a sub-millisecond failure), or missing group files (CID answered without `D_0073.GRP`; JBE was skipped with `D_0000.GRP` present). Details: [CID job research](cid-job-research.md#why-the-ccc-didnt-answer-in-ediabas-mode).
 - CAS A114 (ELV, steering lock communication) changed from stored to **active**. Not CCC-related, but a known E90 no-start risk.
 - Also present in a native-mode scan at 16:49: MOSTGW answered (part 9239242, manufactured 2010-06-11, no faults).
 - No faults cleared.
@@ -67,7 +67,7 @@ Module description files: English SGBD/group files extracted from the owner's le
 ### Interpretation (hypothesis, not diagnosis)
 The CID is powered, warm, communicating and reports **no LVDS signal** from the head unit, while the head unit logs no video fault and its audio path works. This establishes that the CID is not completely unresponsive; prioritize the **LVDS link (cable/connectors) or the CCC video output**.
 
-Open question: the CID reports a backlight PWM of 997, yet the screen shows no glow. Either the CID blanks its backlight when it has no video input (the white flash at power-up shows the backlight can light), or the PWM value is a setpoint and the backlight itself has failed. This doesn't change the next step, because the LVDS fault is reported independently of the backlight.
+Resolved (owner, 2026-12-13): at power-up the screen very obviously lights with an even glow, **no logo or image**, then goes dark. The backlight works, and the CID switches it off itself when no video arrives. PWM 997 is the brightness setting, not a measure of light output. No video reaches the CID at any point, even at start-up, so the suspects are the LVDS cable and connectors, or the CCC video output (including its coding or software).
 
 A46D supports the reported head unit resets.
 
@@ -76,7 +76,7 @@ Owner update: both LVDS ends may have been reseated years ago, but this is unver
 ## Next steps
 1. Inspect the LVDS cable and both connectors (CCC and CID) following [LVDS inspection](lvds-inspection.md), ignition off, battery handling per BMW procedure: seating, bent pins, corrosion, cable damage behind the dash.
 2. If available, test with a known-good LVDS cable or a known-good compatible CCC (the spare's compatibility with this car is unverified).
-3. Get CCC readings in EDIABAS mode (retry, or investigate why Klemme15 skips 0x63/0xA0/0x62).
+3. Get CCC readings in EDIABAS mode. Klemme15 skips 0x63/0xA0/0x62 before sending anything, so this needs a way to address `CCC_60`, `CCCA60` and `CCCG60` directly. The CCC-A can show BMW's red/green/blue/white/black test picture (`STEUERN_TESTBILD_FARBFLAECHE`). If the colour appears, the cable and the video hardware are fine, which would make a cable purchase unnecessary. See [CID job research](cid-job-research.md#ccc-module-files).
 4. Repeat scan on a fully charged battery to check whether CID absence engine-off is repeatable.
 5. Obtain a meter; measure parked current (roadmap "Verify sleep").
 6. Outside CCC scope: check tyre pressures (flat tyre warning), rear brake pads, and monitor ELV (A114 active).
