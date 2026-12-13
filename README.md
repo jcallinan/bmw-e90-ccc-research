@@ -6,6 +6,14 @@ Originating from restoration efforts on a 2006 BMW 325xi (E90), this project aim
 
 **Preserve. Understand. Repair. Innovate.**
 
+<p>
+  <a href="assets/photos/car-photos/2026-10-exterior-front-three-quarter.jpg"><img src="assets/photos/car-photos/thumbs/2026-10-exterior-front-three-quarter.jpg" width="32%" alt="The case-study 2006 325xi, front three-quarter view"></a>
+  <a href="assets/photos/car-photos/2022-09-exterior-front.jpg"><img src="assets/photos/car-photos/thumbs/2022-09-exterior-front.jpg" width="32%" alt="Front view"></a>
+  <a href="assets/photos/car-photos/2025-05-interior-driver-side.jpg"><img src="assets/photos/car-photos/thumbs/2025-05-interior-driver-side.jpg" width="32%" alt="Interior, driver side, with the CID hood at the top of the dash"></a>
+</p>
+
+*The case-study car. Click a photo for full size, or see the [photo gallery](docs/gallery.md).*
+
 ## Research objectives
 - Document CCC hardware and common reboot, display and sleep failures.
 - Develop reproducible, affordable bench-testing environments.
@@ -13,8 +21,15 @@ Originating from restoration efforts on a 2006 BMW 325xi (E90), this project aim
 - Investigate coding, firmware recovery and AI-assisted diagnostics.
 - Preserve the original 8.8-inch display format and Logic7 audio while exploring modern smartphone integration.
 
-## Initial case study
-A donor CCC plays FM and CDs through Logic7 reliably, but the original display flashes white once and goes black. Historical rebooting and battery drain were reported. Coding mismatch, display failure and video-path faults remain hypotheses, not diagnoses.
+## Case study: current status
+A replacement CCC plays FM and CDs through Logic7 reliably, but the original 8.8-inch display flashes white once and then stays black. Historical rebooting and battery drain were reported.
+
+Read-only scans (December 2026) show:
+- The display (CID) is powered and communicating, and actively reports **"No LVDS signal"** from the head unit.
+- The CCC logs no video fault, and its MOST audio link is healthy.
+- This points to the **LVDS cable/connectors or the CCC video output** rather than the display.
+
+Next step: [LVDS cable inspection](docs/lvds-inspection.md). These are working hypotheses, not a confirmed diagnosis. See the [case study](docs/case-study.md) and the [vehicle condition snapshot](docs/vehicle-condition.md).
 
 ## Project resources
 - [Roadmap](ROADMAP.md)
