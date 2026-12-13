@@ -1,6 +1,6 @@
 # BMW E90 CCC Research & Restoration
 
-An open-source, community-driven research project dedicated to understanding, diagnosing, repairing, preserving and modernizing the BMW Car Communication Computer (CCC) and its iDrive infotainment architecture.
+A public, community-driven research project dedicated to understanding, diagnosing, repairing, preserving and modernizing the BMW Car Communication Computer (CCC) and its iDrive infotainment architecture.
 
 Originating from restoration efforts on a 2006 BMW 325xi (E90), this project aims to reduce unnecessary replacement costs and electronic waste.
 
@@ -26,10 +26,10 @@ A replacement CCC plays FM and CDs through Logic7 reliably, but the original 8.8
 
 Read-only scans (December 2026) show:
 - The display (CID) is powered and communicating, and actively reports **"No LVDS signal"** from the head unit.
-- The CCC logs no video fault, and its MOST audio link is healthy.
-- This points to the **LVDS cable/connectors or the CCC video output** rather than the display.
+- The CCC logs no video fault, and FM/CD playback and amplifier communication work.
+- This points to the **LVDS cable/connectors or the CCC video output** as initial test priorities; CID receiver/backlight faults remain possible.
 
-Next step: [LVDS cable inspection](docs/lvds-inspection.md). These are working hypotheses, not a confirmed diagnosis. See the [case study](docs/case-study.md) and the [vehicle condition snapshot](docs/vehicle-condition.md).
+Next step: reseat both ends and substitute a verified compatible cable if needed. [LVDS cable inspection](docs/lvds-inspection.md). These are working hypotheses, not a confirmed diagnosis. See the [case study](docs/case-study.md) and the [vehicle condition snapshot](docs/vehicle-condition.md).
 
 ## Project resources
 - [Roadmap](ROADMAP.md)
