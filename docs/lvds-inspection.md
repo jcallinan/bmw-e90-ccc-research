@@ -95,6 +95,8 @@ Researched 2026-12-13. Prices change, so check them before buying.
 - The E70 X5/X6 cable (61129195760). It's a different, probably longer cable.
 - E60 cables, unless their fitment is confirmed for the E90.
 
+Additional catalogue cross-check (2026-12-13): [2006 325xi sedan wiring catalogue](https://www.bmwpartsdeal.com/parts-list/2006-bmw-325xi-sedan_e90/vehicle_electrical_system/various_additional_wiring_sets.html) lists 61126935686 at $50.52; [FCP Euro](https://www.fcpeuro.com/products/bmw-connecting-line-ccc-cid-61126935686) lists $65.99 and manual AWD sedan fitment. Confirm VIN and physical connectors before ordering. Purchase pending.
+
 ## References and pictures
 The pictures are **links, not copies**. They belong to BMW AG, the sites that host them, or the people who posted them.
 
