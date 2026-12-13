@@ -113,8 +113,11 @@ These are the features from the proposed C# "CCC/CID Diagnostic Workbench", chec
 
 1. **Don't build the GUI workbench.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the CID status jobs. The one piece of code that might become justified is small: if Klemme15's Expert page can't address `CCC_60`, `CCCA60` and `CCCG60` directly, a console program on EdiabasLib that loads those files by name and runs only the read jobs listed above (plus the test picture, under its plan).
 2. **No backlight actuation.** The owner has seen the backlight come on (see above), so `STEUERN_HELLIGKEIT` and `STEUERN_LCD_POWER` are not needed and stay unused.
-3. **Next: the physical path.** Follow [LVDS inspection](lvds-inspection.md): reseat and inspect both connectors, then, if the screen is still dark, substitute the 61126935686 cable. This is now the main line of work; diagnostic software has done what it can for the CID.
-4. **In parallel, find a way to address the CCC files directly** (see [why the CCC didn't answer](#why-the-ccc-didnt-answer-in-ediabas-mode)). Start with read-only coding, faults and gateway status. Then, under an owner-approved plan, run BMW's test picture. If a colour appears, the cable and video hardware are fine and the fault is in the CCC's software or coding. If a new cable doesn't help either, this becomes the main line of work.
+3. **Revised 2026-12-13: the screen has never worked with the current CCC** (see [case study](case-study.md#interpretation-hypothesis-not-diagnosis)). That makes the CCC the leading suspect and the cable the least likely, so the order changes:
+   1. **Reseat and inspect both connectors** ([LVDS inspection](lvds-inspection.md)). It's free, and the plugs have been disturbed several times.
+   2. **Reach the CCC files directly** (see [why the CCC didn't answer](#why-the-ccc-didnt-answer-in-ediabas-mode)). Start with Klemme15's Expert, Coding and Tests pages. Read only: the stored VIN and coding (`C_FG_LESEN`, `C_CI_LESEN`), faults, and gateway status.
+   3. **Run BMW's test picture, under an owner-approved plan.** A colour on the screen means the cable and video hardware are fine and the problem is the CCC's coding or software. No picture leaves the cable and the CCC output both possible.
+   4. **Substitute the 61126935686 cable** if the test picture shows nothing, or if the CCC can't be reached reasonably soon. It's cheap, but it's now less likely to be the fix.
 
 ## Limitations
 

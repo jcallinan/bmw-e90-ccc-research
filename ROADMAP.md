@@ -13,9 +13,9 @@
 | Done | CID start-up behaviour | Owner: even glow, no logo or image, then dark. No video reaches the CID even at start-up; suspects are cable/connectors and CCC video output |
 | Research | EDIABAS mode | Working for CID and most modules. CCC (0x63/0xA0/0x62) is skipped by Klemme15 before any request is sent (also JBE, SMFA); need a way to address `CCC_60`/`CCCA60`/`CCCG60` directly ([details](docs/cid-job-research.md#why-the-ccc-didnt-answer-in-ediabas-mode)) |
 | Planned | CCC test picture | Once the CCC-A is reachable: owner-approved plan for BMW's INPA test picture (`STEUERN_TESTBILD_FARBFLAECHE` 255;0;0), exit method confirmed first. A colour on the CID clears the cable and video hardware |
-| Ready (after LVDS) | Read CCC coding and compare with vehicle order (read-only) | CCC reached in EDIABAS mode; CCC identification, software version, coding data and stored VIN read; vehicle order (FA) read from CAS/FRM; offline comparison recorded; original coding backed up. No writes. |
+| Ready (after reseat) | Read CCC coding and compare with vehicle order (read-only). Priority raised: the screen has never worked with this CCC | CCC reached in EDIABAS mode; CCC identification, software version, coding data and stored VIN read; vehicle order (FA) read from CAS/FRM; offline comparison recorded; original coding backed up. No writes. |
 | Planned | CCC coding (only if a mismatch is found) | Reviewed plan: NCS Expert with matching data or a specialist with ISTA/P; stabilized support supply; recovery plan; owner performs any write |
-| Ready | Substitute LVDS cable | Verify 61126935686 against VIN and connectors; test temporary routing; record screen and A468 before/after |
+| Ready (after CCC test picture) | Substitute LVDS cable | Verify 61126935686 against VIN and connectors; test temporary routing; record screen and A468 before/after. Deferred behind the CCC checks unless the CCC can't be reached soon |
 | Planned | CCC video output | If cable and coding check out: specialist test/repair of CCC video output, or compatible known-good CCC |
 | Planned | Bench harness | Reviewed pinout, fused supply, current limit |
 | Planned | AI diagnostic analysis | Offline, read-only analysis of sanitized logs |

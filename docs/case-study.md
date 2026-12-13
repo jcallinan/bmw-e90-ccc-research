@@ -1,8 +1,9 @@
 # Case E90-001
 
 ## Owner-reported history
-- Original CCC failed; multiple donor units were tried.
-- Replacement purchased in 2019; repair service ordered in 2020, completion unverified.
+- Original CCC failed completely: no audio at all from the speakers.
+- Several donor units were bought; none of them worked. The original unit was sent to a repair service in Romania in 2020 and was never returned.
+- The current CCC (the 2010 unit) was the first to bring audio back. **The screen has never shown a picture with this unit** (owner, 2026-12-13).
 - Historical rebooting and battery drain.
 - Current donor plays FM and CD reliably through Logic7.
 - Original 8.8-inch display briefly flashes white then goes dark.
@@ -71,11 +72,20 @@ Resolved (owner, 2026-12-13): at power-up the screen very obviously lights with 
 
 A46D supports the reported head unit resets.
 
+**Weighting after the owner's history (2026-12-13).** The screen has never worked with the current CCC, and the video cable was unplugged and refitted for each unit tried.
+- **The CCC itself is now the leading suspect:** this unit's video output, or its coding or software. It is a 2010-built unit of unknown origin, fitted to a 2006 car, and the first unit that worked even for audio.
+- **Connector seating or pins are a close second.** The plugs have been disturbed several times, and this is cheap to check.
+- **A failed cable is the least likely.** It's a passive part that was untouched apart from the plugging. This assumes the screen worked with the original CCC before it died; to confirm.
+
+The CID logged A468 at 247,072 km, against about 252,500 km now. It's unconfirmed whether that mileage is the first or the most recent occurrence. If it is the first, the loss of video dates from around the CCC failure and swaps.
+
+The CCC-A test picture and a read of the CCC's coding (stored VIN, `C_FG_LESEN`) are now the most informative next tests. Both need a way to address the CCC files directly.
+
 Owner update: both LVDS ends may have been reseated years ago, but this is unverified. A new compatible cable is being considered as a controlled substitution; no purchase or test has occurred yet.
 
 ## Next steps
 1. Inspect the LVDS cable and both connectors (CCC and CID) following [LVDS inspection](lvds-inspection.md), ignition off, battery handling per BMW procedure: seating, bent pins, corrosion, cable damage behind the dash.
-2. If available, test with a known-good LVDS cable or a known-good compatible CCC (the spare's compatibility with this car is unverified).
+2. Before buying a cable, try to reach the CCC directly (step 3): read its stored VIN and coding, then run the test picture under an approved plan. Then, if still needed, test with a known-good LVDS cable. The spare CCC isn't a useful comparison, since the owner reports the earlier donor units didn't work at all.
 3. Get CCC readings in EDIABAS mode. Klemme15 skips 0x63/0xA0/0x62 before sending anything, so this needs a way to address `CCC_60`, `CCCA60` and `CCCG60` directly. The CCC-A can show BMW's red/green/blue/white/black test picture (`STEUERN_TESTBILD_FARBFLAECHE`). If the colour appears, the cable and the video hardware are fine, which would make a cable purchase unnecessary. See [CID job research](cid-job-research.md#ccc-module-files).
 4. Repeat scan on a fully charged battery to check whether CID absence engine-off is repeatable.
 5. Obtain a meter; measure parked current (roadmap "Verify sleep").
