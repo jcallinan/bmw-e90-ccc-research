@@ -53,7 +53,9 @@ Klemme15's Readings page (EDIABAS mode) had already run `STATUS_KLEMME_R`, `STAT
 
 The A468 and A46D freeze frames also carry a "current LCD lighting time" counter: 14,347,389 s at 247,072 km (A468) and 14,765,033 s at 251,248 km (A46D). That is about 116 hours more in 4,176 km, so the counter kept running after A468 was first logged. It probably counts time the display is meant to be lit, not light actually emitted, so it is supporting evidence only.
 
-**What it means:** the CID isn't blanking the backlight because there's no video. It is driving the backlight at a low, light-sensor-controlled level. A PWM value is a command, not proof that light comes out. So the open question is simple: **does the screen glow at all?** If it glows black, the backlight works and only the video is missing, which points to the cable or the CCC. If it stays completely dark in a dark car at this setting, the backlight tube or its inverter is a second suspect.
+**Owner observation (2026-12-13):** the screen very obviously lights up for a moment when it powers on, then goes dark again. **The backlight and its driver work.** The CID switches the light off on its own shortly afterwards, presumably because it detects no video (A468). `STAT_PWM` still reads 997 while it's dark, so that value is the brightness setting, not proof the light is on. A forced-brightness test would tell us nothing new.
+
+Still unknown: whether that brief flash shows a picture (BMW logo or any image) or only an even glow. If a picture appears, video reaches the CID at start-up and is then lost, so suspect the CCC dropping video or resetting (A46D) or an intermittent contact. If it's only an even glow, no video arrives at all, so suspect the cable, the connectors or the CCC video output.
 
 The same script lists 85 jobs in `CCC_60.PRG`. That inventory hasn't been reviewed yet, and the CCC still doesn't answer in EDIABAS mode.
 
@@ -75,8 +77,8 @@ These are the features from the proposed C# "CCC/CID Diagnostic Workbench", chec
 ## Decision (2026-12-13)
 
 1. **Don't build the GUI workbench, and don't write new code for now.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the status jobs.
-2. **Next session on the car: a look test, no commands sent.** In a dark garage, ignition on, look at the CID closely and from an angle for any grey glow. At the same time, record `STATUS_DISPLAY` from Klemme15's Readings page and save it as text, not only as a screenshot.
-3. **Backlight actuation only if the screen stays completely dark**, and only with a written plan approved by the owner before running it: stationary vehicle, stable voltage, a single higher `STEUERN_HELLIGKEIT` value, a documented way out (ignition cycle), and a read-only fault scan afterwards. The owner runs it; an AI never sends it. `STEUERN_LCD_POWER` stays off the list. Whether Klemme15 (Tests or Expert page) can run one named job with one argument is unverified. Check that before considering any custom code.
+2. **No backlight actuation.** The owner has seen the backlight come on (see above), so `STEUERN_HELLIGKEIT` and `STEUERN_LCD_POWER` are not needed and stay unused.
+3. **Next session on the car: film the start-up, no commands sent.** Record the screen with a phone from ignition on until it goes dark, and note whether the flash shows a picture or only a glow. Note how long it stays lit, and whether the radio audio stops or restarts at the same moment (which would suggest a head unit reset).
 4. **Don't let this hold up the cable test.** The 61126935686 cable (about $51) is still the deciding test between the cable and the CCC ([LVDS inspection](lvds-inspection.md#replacement-cable)). Reseat the connectors first, as planned.
 
 ## Limitations
@@ -84,5 +86,5 @@ These are the features from the proposed C# "CCC/CID Diagnostic Workbench", chec
 - The job descriptions come from a January 2006 PRG. A CID with software 0.17.231 might behave differently from what they say.
 - The risk labels in the script are heuristics. Everything above was checked by reading each job's description, not by running it.
 - Klemme15's ability to run individual jobs with arguments, and the EdiabasLib API, haven't been checked.
-- Whether the screen glowed during the 16:57 reading wasn't recorded.
+- Whether the start-up flash shows a picture hasn't been recorded.
 - A manual CCC reboot (holding both eject buttons and the volume knob) is a separate experiment. Record screen and audio behavior before and after.

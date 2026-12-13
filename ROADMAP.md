@@ -9,8 +9,8 @@
 | Ready | CID power and LVDS | CID powered (14.2 V), reports "No LVDS signal"; inspect LVDS cable and connectors ([guide](docs/lvds-inspection.md)) |
 | Done | CID job inventory (offline) | CID_90.PRG decoded: 46 jobs, display read and actuator jobs identified, do-not-run list recorded ([CID job research](docs/cid-job-research.md)) |
 | Done | Read CID display status | Klemme15 EDIABAS readings 16:57: backlight PWM 997/20000 (dark ambient), 14.175 V, terminal R on ([results](docs/cid-job-research.md#readings-already-taken-2026-12-13-1657)) |
-| Ready | CID backlight glow check | Dark garage, ignition on: record whether the black screen glows. No commands sent |
-| Planned | CID backlight test (only if needed) | Only if no glow; owner-approved written plan, single `STEUERN_HELLIGKEIT` value, post-test read-only scan |
+| Done | CID backlight check | Owner: screen lights up briefly at power-on, then goes dark. Backlight works; no actuator test needed |
+| Ready | Film CID start-up | Phone video from ignition on: picture or plain glow, how long it stays lit, audio behaviour at the same moment. No commands sent |
 | Research | EDIABAS mode | Working for CID and most modules; CCC (0x63/0xA0/0x62) not yet reached |
 | Ready (after LVDS) | Read CCC coding and compare with vehicle order (read-only) | CCC reached in EDIABAS mode; CCC identification, software version, coding data and stored VIN read; vehicle order (FA) read from CAS/FRM; offline comparison recorded; original coding backed up. No writes. |
 | Planned | CCC coding (only if a mismatch is found) | Reviewed plan: NCS Expert with matching data or a specialist with ISTA/P; stabilized support supply; recovery plan; owner performs any write |
