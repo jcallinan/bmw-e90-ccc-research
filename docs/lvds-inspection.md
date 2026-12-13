@@ -50,7 +50,7 @@ Per BMW repair instruction RA 65 82 050:
 Illustrations: BMW figures R65 0572 (screws) and R65 0573 (rear plugs). See [references](#references-and-pictures).
 
 ## Quick check after Step 1
-Reconnect the battery and turn the ignition on with the engine off. If the screen shows a picture, you're done. Then run a Klemme15 quick test (read-only, no clearing): **A468 should change from "Active now" to "Stored"**. If it's still active, continue to Step 2.
+Reconnect the battery and turn the ignition on with the engine off. If the screen shows a picture, verify repeatable operation across ignition cycles and sleep before declaring success. Then run a Klemme15 quick test (read-only, no clearing): **A468 should change from "Active now" to "Stored"**. If it's still active, continue to Step 2.
 
 ## Step 2: CCC end
 Per BMW repair instruction RA 65 83 (CCC removal) and the YOUCANIC DIY guide:
@@ -73,9 +73,13 @@ Add an entry to the case study and the photo log covering:
 - A468 status after a read-only scan
 
 ## If reseating doesn't fix it
-1. **Swap in a known-good LVDS cable**, confirming the part number for a CCC car first. This is the cheapest decisive test.
+1. **Swap in a known-good LVDS cable**, confirming the part number for a CCC car first. This is a low-cost substitution test; a negative result does not isolate the CCC from the CID.
 2. If a new cable doesn't help, the leading suspect becomes the **CCC video output**. The spare CCC isn't a drop-in test: a replacement CCC needs coding, and the spare's compatibility is unverified. Plan it separately.
-3. Only after that, consider the CID itself.
+3. A compatible known-good CID or specialist receiver/output test can distinguish remaining faults.
+
+## Controlled cable substitution
+
+Owner recalls possibly reseating the cable years ago; no documented result exists. With ignition off and battery disconnected per BMW procedure, disconnect both ends of the old cable and connect a verified compatible replacement temporarily outside the original routing. Secure the cable and modules against shorts, pinching and moving parts; reconnect battery only after connections are secure. Test stationary, record display behavior and A468 without clearing faults. If restored, repeat ignition/sleep cycles before permanent routing. If unchanged, inspect CID receiver/backlight, CCC output and coding. A multimeter continuity test on an isolated cable using a verified pinout can detect opens/shorts but cannot certify high-speed signal integrity. Do not probe powered LVDS pins. No coding is required merely to substitute a passive equivalent cable.
 
 ## Replacement cable
 Researched 2026-12-13. Prices change, so check them before buying.
