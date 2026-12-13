@@ -3,9 +3,6 @@
 A public, community-driven research project dedicated to understanding, diagnosing, repairing, preserving and modernizing the BMW Car Communication Computer (CCC) and its iDrive infotainment architecture.
 
 Originating from restoration efforts on a 2006 BMW 325xi (E90), this project aims to reduce unnecessary replacement costs and electronic waste.
-
-**Preserve. Understand. Repair. Innovate.**
-
 <p>
   <a href="assets/photos/car-photos/2026-10-exterior-front-three-quarter.jpg"><img src="assets/photos/car-photos/thumbs/2026-10-exterior-front-three-quarter.jpg" width="32%" alt="The case-study 2006 325xi, front three-quarter view"></a>
   <a href="assets/photos/car-photos/2022-09-exterior-front.jpg"><img src="assets/photos/car-photos/thumbs/2022-09-exterior-front.jpg" width="32%" alt="Front view"></a>
