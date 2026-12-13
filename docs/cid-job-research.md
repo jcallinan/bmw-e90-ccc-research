@@ -1,30 +1,88 @@
 # CCC/CID diagnostic utility: phase 1
 
-The active A468 no-LVDS fault and stored A46D reset fault justify investigating display status and supported display tests before buying parts. The working audio path must be preserved.
+**Status:** offline job inventory done for CID_90 (2026-12-13). Nothing has been sent to the car by this work.
+**Why:** the CID reports active A468 "No LVDS signal" and stored A46D "Function error CID due to reset of head unit" ([case study](case-study.md)). Before buying parts, we wanted to know which display tests the CID itself supports. The working audio path must be preserved.
 
-## Offline discovery
+## Offline inventory
 
-Disconnect the diagnostic cable. Locate the local CID_90.PRG file (often under C:\EDIABAS\ECU). Run from the repository root:
+PRG files store their job descriptions XOR-encoded (key 0xF7, the scheme EdiabasLib decodes), so a plain-text search finds almost nothing. The first version of the script (commit 64c55fa) returned only `CID_90`. [Get-CidJobCandidates.ps1](../scripts/Get-CidJobCandidates.ps1) now decodes the file in memory and lists every job with its arguments and a risk label. It only reads a local file and never opens a COM port, so the cable can stay connected.
 
 ```powershell
-powershell.exe -NoProfile -File .\scripts\Get-CidJobCandidates.ps1 -PrgPath "C:\EDIABAS\ECU\CID_90.PRG"
+# All jobs, with a heuristic risk label
+powershell.exe -NoProfile -File .\scripts\Get-CidJobCandidates.ps1 -PrgPath .\private\Ecu\CID_90.PRG
+# Every argument and result for selected jobs
+powershell.exe -NoProfile -File .\scripts\Get-CidJobCandidates.ps1 -PrgPath .\private\Ecu\CID_90.PRG -Job STATUS_DISPLAY,STEUERN_HELLIGKEIT
 ```
 
-The script computes a hash and searches plaintext strings. It is not a PRG parser; encoded strings may not appear and hits may not be jobs. Do not publish the PRG. Use a trusted, licensed PRG-aware viewer such as Tool32 offline to inspect job names, arguments and results. Do not double-click jobs or execute them during discovery. Record screenshots of job metadata only, redacting identifiers.
+The PRG files are in the private `Ecu` folder described in [Windows cable setup](windows-cable-setup.md#ediabas-mode-klemme15), not in `C:\EDIABAS`. You don't need to search the whole drive. Don't publish PRG files. The risk labels come from job names and comments; they are a starting point for review, not permission to run a job.
 
-## Candidate research categories
+## CID_90 result
 
-- Read display status, brightness, supply and LVDS state.
-- Investigate whether a documented temporary backlight or test-pattern function exists.
-- Investigate whether a documented CID reset exists.
-- Read CCC configuration once supported communication is established.
+File: `CID_90.PRG`, January 2006 reference set. SHA-256 `C9A3C736DA7C419018B5C7ADE00E468DDE7589F5AF91F4D8923C93F334C5CEC2`. It contains 46 jobs: standard identification, fault memory, flashing and session jobs, plus these display-specific ones:
 
-No actual actuator job or arguments have been verified. Do not guess job names, arguments or raw frames. A manual CCC reboot using the two eject buttons and volume knob is a separate experiment; record screen and audio behavior before and after.
+| Job | Arguments | What it does (from the PRG's own description) | Class |
+|---|---|---|---|
+| `STATUS_DISPLAY` | none | Reads backlight brightness PWM (`STAT_PWM`, 0–20000), LCD temperature, the instrument cluster and internal light sensors, backlight and board temperatures, and supply voltage (`STAT_12V`) | Read |
+| `STATUS_ADC` | none | Subset of the above: internal light sensor, temperatures, supply voltage | Read |
+| `STATUS_KLEMME_R` | none | Reads terminal R (accessory) status, on or off | Read |
+| `STEUERN_HELLIGKEIT` | `PWM_VALUE` int, 0–20000 | Sets the backlight brightness PWM directly | Actuator |
+| `STEUERN_LCD_POWER` | `PARAMETER` = `ON` or `OFF` | Switches the LCD panel's power supply | Actuator |
+| `STEUERGERAETE_RESET` | none | Resets the CID (KWP2000 ECUReset) | Do not run |
 
-## Phase 2 acceptance criteria
+Findings:
 
-Implement a C# EdiabasLib client only after inspecting the actual library version/API and PRG metadata. Default to offline inventory and read-only jobs; allowlist exact verified jobs and arguments. No arbitrary job execution, coding, flashing, or automatic resets. Any temporary actuator test requires explicit operator confirmation, stationary vehicle, stable voltage, documented stop conditions and a post-test scan.
+- **No LCD test pattern job exists.** The CID can't draw an image on its own, so it can't show a picture without the CCC's video signal.
+- **There is no live LVDS status value.** LVDS state is only visible as the A468 fault (`FS_LESEN`).
+- **Neither actuator job has a matching "return control" job.** How the CID leaves a forced brightness or LCD power state (timeout, end of diagnostic session, ignition cycle) is unverified.
+- **`RESET_RETRY_COUNTER` is misleading.** Its description starts "read physical hardware number", but on some hardware numbers it then writes ECU memory (`$3D WriteMemoryByAddress`). It must stay on the do-not-run list.
+- **Other jobs never to run on this project:** `FS_LOESCHEN` and `IS_LOESCHEN` (they destroy the A468/A46D evidence), all `FLASH_*`, `AUTHENTISIERUNG_*`, `*_SCHREIBEN`, `SPEICHER_SCHREIBEN`, `DIAGNOSE_MODE`, `DIAGNOSEPROTOKOLL_SETZEN`, `NORMALER_DATENVERKEHR`, `SLEEP_MODE`, `ENERGIESPARMODE` (production, transport and workshop modes), `STEUERGERAETE_RESET`.
 
-## Current limitations
+## Readings already taken (2026-12-13 16:57)
 
-The PRG is not available to the repository reviewer. No live commands or Windows tests have been performed by this utility. Klemme15 UI availability of the proposed tests is unverified.
+Klemme15's Readings page (EDIABAS mode) had already run `STATUS_KLEMME_R`, `STATUS_DISPLAY` and `STATUS_ADC` on the CID during Scan 002. The values are only in a private screenshot (`screenshots-2026-12-13/24.png`), not in the saved JSON or Markdown reports. At that time the screen was reported completely black, with A468 active.
+
+| Result | Value | Reading |
+|---|---|---|
+| Terminal R | 1 | Accessory power on |
+| `STAT_PWM` (backlight brightness, 0–20000) | **997** | The CID is asking for about 5% brightness. That's non-zero, so it isn't switching the backlight off |
+| External (cluster) / internal light sensor | 1 / 0 | Dark: dusk in December. That explains the low brightness setting |
+| Backlight temperature (`STAT_TEMPROEHRE`, "Röhre" = tube) | 38 °C | Backlight is a fluorescent tube (CCFL) type |
+| Board temperature | 43 °C | |
+| Supply (`STAT_12V`) | 14.175 V | Healthy |
+| LCD temperature (raw AD) | 242 | Unscaled |
+
+The A468 and A46D freeze frames also carry a "current LCD lighting time" counter: 14,347,389 s at 247,072 km (A468) and 14,765,033 s at 251,248 km (A46D). That is about 116 hours more in 4,176 km, so the counter kept running after A468 was first logged. It probably counts time the display is meant to be lit, not light actually emitted, so it is supporting evidence only.
+
+**What it means:** the CID isn't blanking the backlight because there's no video. It is driving the backlight at a low, light-sensor-controlled level. A PWM value is a command, not proof that light comes out. So the open question is simple: **does the screen glow at all?** If it glows black, the backlight works and only the video is missing, which points to the cable or the CCC. If it stays completely dark in a dark car at this setting, the backlight tube or its inverter is a second suspect.
+
+The same script lists 85 jobs in `CCC_60.PRG`. That inventory hasn't been reviewed yet, and the CCC still doesn't answer in EDIABAS mode.
+
+## Review of the proposed diagnostic workbench
+
+These are the features from the proposed C# "CCC/CID Diagnostic Workbench", checked against the inventory:
+
+| Proposed feature | Supporting job | Verdict |
+|---|---|---|
+| Read CID status | `STATUS_DISPLAY`, `STATUS_ADC`, `STATUS_KLEMME_R` | **Already available** in Klemme15's Readings page; results above |
+| Activate display backlight | `STEUERN_HELLIGKEIT` | Possible later, under a written test plan (below) |
+| Generate LCD test pattern | none | **Drop.** No such job |
+| Restart CID | `STEUERGERAETE_RESET` | **Drop.** It adds a reset event and gives no information about the cause |
+| Monitor LVDS signal status | none; A468 via `FS_LESEN` | Use the fault memory reading instead |
+| Read CCC configuration | in `CCC_60` / `CCCA60` / `CCCG60` | Blocked until the CCC answers in EDIABAS mode (see [roadmap](../ROADMAP.md)) |
+
+**What a backlight test can and can't show.** A468 already shows that the CID is powered, communicating and listening for video. If forcing the backlight on works, the backlight and its driver are fine. That is useful, but it doesn't separate a bad cable from a bad CCC video output, so it can't replace the cable substitution test. If it fails, there is a second fault in the CID.
+
+## Decision (2026-12-13)
+
+1. **Don't build the GUI workbench, and don't write new code for now.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the status jobs.
+2. **Next session on the car: a look test, no commands sent.** In a dark garage, ignition on, look at the CID closely and from an angle for any grey glow. At the same time, record `STATUS_DISPLAY` from Klemme15's Readings page and save it as text, not only as a screenshot.
+3. **Backlight actuation only if the screen stays completely dark**, and only with a written plan approved by the owner before running it: stationary vehicle, stable voltage, a single higher `STEUERN_HELLIGKEIT` value, a documented way out (ignition cycle), and a read-only fault scan afterwards. The owner runs it; an AI never sends it. `STEUERN_LCD_POWER` stays off the list. Whether Klemme15 (Tests or Expert page) can run one named job with one argument is unverified. Check that before considering any custom code.
+4. **Don't let this hold up the cable test.** The 61126935686 cable (about $51) is still the deciding test between the cable and the CCC ([LVDS inspection](lvds-inspection.md#replacement-cable)). Reseat the connectors first, as planned.
+
+## Limitations
+
+- The job descriptions come from a January 2006 PRG. A CID with software 0.17.231 might behave differently from what they say.
+- The risk labels in the script are heuristics. Everything above was checked by reading each job's description, not by running it.
+- Klemme15's ability to run individual jobs with arguments, and the EdiabasLib API, haven't been checked.
+- Whether the screen glowed during the 16:57 reading wasn't recorded.
+- A manual CCC reboot (holding both eject buttons and the volume knob) is a separate experiment. Record screen and audio behavior before and after.
