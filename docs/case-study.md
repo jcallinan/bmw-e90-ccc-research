@@ -51,14 +51,33 @@ Observation at time of scan: CID screen blank with engine running and A468 activ
 - Module presence varied between reads (CID absent engine-off; KOMBI and ZBE absent on a later re-read). Do not treat absence as failure.
 - No faults cleared.
 
+### Scan 002 — 2026-12-13, Klemme15 0.99.54 EDIABAS mode, read-only, engine running
+Module description files: English SGBD/group files extracted from the owner's legacy EDIABAS 6.x reference set (April 2006) with 7-Zip into a private `Ecu` folder. No programs from that media were installed or run. Files are not published.
+
+- Backend confirmed as EDIABAS (COM3). 15/45 then 16/45 modules answered, with exact variants and software versions.
+- **CID: variant CID_90, part 9114361, HW 14, SW 0.17.231.** BMW text for A468 from CID_90: **"No LVDS signal"** (active). A46D: "Function error CID due to reset of head unit" (stored).
+- **CID readings:** 12 V supply 14.18 V; circuit board 43 °C; backlight sensor 38 °C; backlight PWM 997; external (cluster) photo sensor 1, internal photo sensor 0.
+- **Owner observation at the same time:** screen completely black in darkness, no visible backlight glow. The owner has previously seen a brief white flash at power-up.
+- **Logic7 amplifier (AMP_60):** no faults; MOST light level "full luminous power"; 36 °C. The MOST ring to the amplifier is healthy, consistent with working audio.
+- **Head unit, CCCA, MOSTGW, ASK:** not queried in EDIABAS mode (recorded as no response with zero elapsed time), although the head unit, CCCA and MOSTGW answered in native mode minutes earlier. The `D_MMI`, `D_CCC` and `D_MOSTGW` group files are present. Cause unknown: Klemme15 marks these addresses as unverified for E9x; a head unit reset during discovery is also possible.
+- CAS A114 (ELV, steering lock communication) changed from stored to **active**. Not CCC-related, but a known E90 no-start risk.
+- Also present in a native-mode scan at 16:49: MOSTGW answered (part 9239242, manufactured 2010-06-11, no faults).
+- No faults cleared.
+
 ### Interpretation (hypothesis, not diagnosis)
-The CID is powered, communicating and actively reporting a bad or missing video input, while the head unit logs no video fault. This weakens "CID dead" and points toward the **LVDS link (cable/connectors) or the CCC video output**. CID input-stage failure is not excluded. A46D supports reported head unit resets.
+The CID is powered, warm, communicating and reports **no LVDS signal** from the head unit, while the head unit logs no video fault and its MOST audio link is healthy. This points away from "CID dead" and toward the **LVDS link (cable/connectors) or the CCC video output**.
+
+Open question: the CID reports a backlight PWM of 997, yet the screen shows no glow. Either the CID blanks its backlight when it has no video input (the white flash at power-up shows the backlight can light), or the PWM value is a setpoint and the backlight itself has failed. This doesn't change the next step, because the LVDS fault is reported independently of the backlight.
+
+A46D supports the reported head unit resets.
 
 ## Next steps
-1. Inspect LVDS cable and both connectors (CCC and CID) with ignition off, per vehicle-specific procedure.
-2. Set up Klemme15 EDIABAS mode for CCC/CID readings and fuller fault memory (native mode only offers DME readings).
-3. Repeat scan on a fully charged battery to check whether CID absence engine-off is repeatable.
-4. Obtain a meter; measure parked current (roadmap "Verify sleep").
+1. Inspect the LVDS cable and both connectors (CCC and CID) with ignition off, battery handling per BMW procedure: seating, bent pins, corrosion, cable damage behind the dash.
+2. If available, test with a known-good LVDS cable or a known-good compatible CCC (the spare's compatibility with this car is unverified).
+3. Get CCC readings in EDIABAS mode (retry, or investigate why Klemme15 skips 0x63/0xA0/0x62).
+4. Repeat scan on a fully charged battery to check whether CID absence engine-off is repeatable.
+5. Obtain a meter; measure parked current (roadmap "Verify sleep").
+6. Outside CCC scope: check tyre pressures (flat tyre warning), rear brake pads, and monitor ELV (A114 active).
 
 ## Success criteria
 Stable display, reliable factory audio, verified sleep behavior and reproducible documentation.

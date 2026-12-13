@@ -7,8 +7,8 @@
 | Ready | Document spare CCC | Record non-identifying hardware revisions |
 | Done | Early E90 transport | D-CAN confirmed on this 2006 car ([case study](docs/case-study.md)) |
 | Research | Read vehicle order and CCC coding | Preserve original read-only backups |
-| Research | CID power and LVDS | CID answers with active A468 video signal error; inspect LVDS cable and connectors |
-| Ready | EDIABAS mode | Klemme15 EDIABAS mode reads CCC/CID faults and readings |
+| Ready | CID power and LVDS | CID powered (14.2 V), reports "No LVDS signal"; inspect LVDS cable and connectors |
+| Research | EDIABAS mode | Working for CID and most modules; CCC (0x63/0xA0/0x62) not yet reached |
 | Planned | Bench harness | Reviewed pinout, fused supply, current limit |
 | Planned | AI diagnostic analysis | Offline, read-only analysis of sanitized logs |
 | Planned | Restore display | Stable 8.8-inch display and audio |

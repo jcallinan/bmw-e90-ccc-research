@@ -36,3 +36,13 @@ Manual install, if needed (elevated prompt, from extracted folder):
 pnputil /add-driver "<extracted folder>\*.inf" /install
 ```
 Do not commit driver packages; `drivers/` is git-ignored.
+
+## EDIABAS mode (Klemme15)
+Klemme15's EDIABAS mode bundles EdiabasLib and only needs an `Ecu` folder of BMW module description files (`.prg`/`.grp`). It does not need BMW's EDIABAS runtime or INPA.
+
+What we did (2026-12-13):
+1. Kept the legacy media in the git-ignored `private/` folder.
+2. Used 7-Zip to extract the English files from `SGBD_GRP`, `Sgbd_bmw`, `SGBD_DEF` and `SGBD_E90` (`.LZH` archives in the reference set's `Archive` folder) into `private/Ecu`, with the E90 set extracted last.
+3. Enabled Garage → "Use my own BMW files (EDIABAS mode)" and pointed it at that folder. The report header shows `Backend: EDIABAS` when it is active.
+
+No installer or executable from the legacy media was run. Do not publish BMW files.
