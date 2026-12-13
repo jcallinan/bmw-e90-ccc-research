@@ -35,15 +35,15 @@ Two **safety items** need physical checks before the car is driven normally: the
 ## Details
 
 ### Safety
-- **Tyres.** The red flat tyre warning (Check Control 63) shows on the dash, and DSC C998 is active. The flat tyre monitor uses wheel speed, so a tyre change, a pressure difference or an unreset system can all trigger it. **Check all four pressures cold against the door-jamb placard.** If they're correct, the system probably needs resetting. That's a normal owner function on these cars, but it hasn't been done yet.
+- **Tyres.** The red flat tyre warning (Check Control 63) shows on the dash, and DSC C998 is active. The flat tyre monitor uses wheel speed, so a tyre change, a pressure difference or an unreset system can all trigger it. **Check all four pressures cold against the door-jamb placard.** If pressures are correct, inspect for damage and verify the monitor type and initialization procedure before resetting. That's a normal owner function on these cars, but it hasn't been done yet.
 - **Rear brakes.** The DSC has logged the rear pad wear sensor at its limit (5F13). Inspect the pads and rotors. Replace the wear sensor along with the pads.
-- **Steering lock (ELV).** CAS A114 reports a communication or line fault to the electric steering lock. It became active during this session. A failed ELV is a well-known E90 problem and can stop the car from starting. Nothing to do now, but if a "steering lock" message or a no-start appears, the ELV is the first suspect. Older history includes a "steering lock engaged" message and A116 (ELV abort).
+- **Steering lock (ELV).** CAS A114 reports a communication or line fault to the electric steering lock. It became active during this session. A failed ELV is a well-known E90 problem and can stop the car from starting. Arrange diagnosis of the active fault; if a "steering lock" message or a no-start appears, the ELV is the first suspect. Older history includes a "steering lock engaged" message and A116 (ELV abort).
 
 ### Infotainment (this project's focus)
 - **CID (display), CID_90:** powered at 14.2 V, warm (board 43 °C), communicating, and reporting **A468 "No LVDS signal"** (active). A46D (stored) records a CID fault caused by the head unit resetting. The screen is completely black.
 - **CCC (head unit):** a 2010-built replacement unit, likely from the 2019–2020 repair history. It reports only one stored fault, E1CF (instrument cluster sender failure). It doesn't log a video fault. It hasn't been reached in EDIABAS mode yet.
-- **Audio:** Logic7 amplifier is fault-free, MOST ring light at full power, and FM/CD play. The CCC's audio path is healthy.
-- **Assessment:** the problem is most likely in the **LVDS video link** (cable or connectors) or the **CCC's video output**, rather than the display. Next step: [LVDS inspection](lvds-inspection.md).
+- **Audio:** Logic7 amplifier is fault-free, MOST ring light at full power, and FM/CD play. The tested audio path works; complete MOST health is not established.
+- **Assessment:** the problem is most likely in the **LVDS video link** (cable or connectors) or the **CCC's video output**, as initial test priorities; CID receiver and backlight faults remain possible. Next step: [LVDS inspection](lvds-inspection.md).
 
 ### Electrical and battery
 - **Charging is healthy:**
@@ -81,7 +81,7 @@ About 27 of the 45 modules Klemme15 probes didn't answer. Most aren't fitted to 
 ## Recommended actions (priority order)
 1. **Tyre pressures** and a visual check of the tyres. Reset the flat tyre monitor if the pressures are correct.
 2. **Rear brake pads and wear sensor.**
-3. **Recharge the battery fully** with a charger or a long drive. Record battery age and capacity from its label.
+3. **Recharge the battery fully** with an appropriate charger before further tests. Record battery age and capacity from its label.
 4. **Walk-around light check.**
 5. **LVDS cable and connector inspection** (project next step).
 6. **Parked-current test** with a clamp meter, to rule a drain in or out.
