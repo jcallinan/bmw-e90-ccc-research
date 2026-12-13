@@ -102,7 +102,9 @@ Klemme15's command-line tool (`cli\klemme15.exe` in the release zip) can run one
 
 **Safety:** the `job` command blocks only flashing, keys/immobiliser, mileage writes and key-module (CAS) writes. It does **not** block coding writes, actuator jobs or fault clearing, and it doesn't ask for confirmation (source: `src/Klemme15.Core/JobPolicy.cs`). Even listing jobs connects to the cable. Run only the commands below, copied exactly.
 
-### Read-only plan (owner runs it; ignition on, engine off, battery charged or on a charger)
+### Read-only plan (owner runs it)
+
+Conditions: car stationary, parking brake on, outdoors or garage door open, **engine running** (keeps the supply near 14 V; the battery has a low-voltage history). Close the Klemme15 app first, since it holds the COM port. Run in Windows PowerShell.
 
 ```powershell
 $k15 = "$env:USERPROFILE\Downloads\Klemme15-v0.99.54-win-x64\Klemme15-v0.99.54-win-x64\cli\klemme15.exe"
@@ -136,7 +138,7 @@ The output file is in `private/` because it contains the VIN. What to look at:
 ### Test picture (draft plan, not approved)
 
 Command, to be run only after the read-only results are reviewed and this plan is approved: `& $k15 job CCCA60 STEUERN_TESTBILD_FARBFLAECHE 255 0 0 --ediabas $ecu --port COM3` (red, the same values BMW's INPA uses).
-- **Before:** ignition on, engine off, battery on a charger or above 12.5 V. Phone video of the screen running. Read `CID_90 FS_LESEN` first and note A468.
+- **Before:** car stationary, engine running (or battery on a charger). Phone video of the screen running. Read `CID_90 FS_LESEN` first and note A468.
 - **Run once.** If `JOB_STATUS` isn't `OKAY`, stop; don't retry with other values.
 - **Way out:** no stop job exists. Turn the ignition off, lock the car and let it sleep (at least 15 minutes) before trying again. Don't use the reset jobs.
 - **After:** read `CID_90 FS_LESEN` and the CCC fault memories again (read only). Record whether a red screen appeared, and whether audio was affected.
@@ -170,11 +172,11 @@ These are the features from the proposed C# "CCC/CID Diagnostic Workbench", chec
 
 ## Decision (2026-12-13)
 
-1. **Don't build the GUI workbench.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the CID status jobs. No custom program is needed to reach the CCC: Klemme15's `job` command does it ([read-only plan](#read-only-plan-owner-runs-it-ignition-on-engine-off-battery-charged-or-on-a-charger)).
+1. **Don't build the GUI workbench.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the CID status jobs. No custom program is needed to reach the CCC: Klemme15's `job` command does it ([read-only plan](#read-only-plan-owner-runs-it)).
 2. **No backlight actuation.** The owner has seen the backlight come on (see above), so `STEUERN_HELLIGKEIT` and `STEUERN_LCD_POWER` are not needed and stay unused.
 3. **Revised 2026-12-13: the screen has never worked with the current CCC** (see [case study](case-study.md#interpretation-hypothesis-not-diagnosis)). That makes the CCC the leading suspect and the cable the least likely, so the order changes:
    1. **Reseat and inspect both connectors** ([LVDS inspection](lvds-inspection.md)). It's free, and the plugs have been disturbed several times.
-   2. **Run the [read-only plan](#read-only-plan-owner-runs-it-ignition-on-engine-off-battery-charged-or-on-a-charger)** with Klemme15's `job` command: the stored VIN and coding index, the coded audio system, faults, and gateway health.
+   2. **Run the [read-only plan](#read-only-plan-owner-runs-it)** with Klemme15's `job` command: the stored VIN and coding index, the coded audio system, faults, and gateway health.
    3. **Run BMW's test picture, under an owner-approved plan.** A colour on the screen means the cable and video hardware are fine and the problem is the CCC's coding or software. No picture leaves the cable and the CCC output both possible.
    4. **Substitute the 61126935686 cable** if the test picture shows nothing, or if the CCC can't be reached reasonably soon. It's cheap, but it's now less likely to be the fix.
 
