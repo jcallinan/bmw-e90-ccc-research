@@ -55,7 +55,7 @@ The A468 and A46D freeze frames also carry a "current LCD lighting time" counter
 
 **Owner observation (2026-12-13):** the screen very obviously lights up for a moment when it powers on, then goes dark again. **The backlight and its driver work.** The CID switches the light off on its own shortly afterwards, presumably because it detects no video (A468). `STAT_PWM` still reads 997 while it's dark, so that value is the brightness setting, not proof the light is on. A forced-brightness test would tell us nothing new.
 
-Still unknown: whether that brief flash shows a picture (BMW logo or any image) or only an even glow. If a picture appears, video reaches the CID at start-up and is then lost, so suspect the CCC dropping video or resetting (A46D) or an intermittent contact. If it's only an even glow, no video arrives at all, so suspect the cable, the connectors or the CCC video output.
+The flash is **an even glow with no BMW logo or other image** (owner, 2026-12-13). No video reaches the CID at any point, not even at start-up. That leaves three suspects: the LVDS cable and its connectors, the CCC's video output, and (less likely) the CID's video receiver. The CID side looks healthy: it is powered, communicating, its backlight works, and it correctly reports the missing signal. A fault that lost video only after start-up would have pointed to the CCC resetting; this one doesn't.
 
 The same script lists 85 jobs in `CCC_60.PRG`. That inventory hasn't been reviewed yet, and the CCC still doesn't answer in EDIABAS mode.
 
@@ -78,13 +78,12 @@ These are the features from the proposed C# "CCC/CID Diagnostic Workbench", chec
 
 1. **Don't build the GUI workbench, and don't write new code for now.** Five of its seven features either have no supporting job or aren't needed, and Klemme15 already reads the status jobs.
 2. **No backlight actuation.** The owner has seen the backlight come on (see above), so `STEUERN_HELLIGKEIT` and `STEUERN_LCD_POWER` are not needed and stay unused.
-3. **Next session on the car: film the start-up, no commands sent.** Record the screen with a phone from ignition on until it goes dark, and note whether the flash shows a picture or only a glow. Note how long it stays lit, and whether the radio audio stops or restarts at the same moment (which would suggest a head unit reset).
-4. **Don't let this hold up the cable test.** The 61126935686 cable (about $51) is still the deciding test between the cable and the CCC ([LVDS inspection](lvds-inspection.md#replacement-cable)). Reseat the connectors first, as planned.
+3. **Next: the physical path.** Follow [LVDS inspection](lvds-inspection.md): reseat and inspect both connectors, then, if the screen is still dark, substitute the 61126935686 cable. This is now the main line of work; diagnostic software has done what it can for the CID.
+4. **If a new cable doesn't help**, the CCC video output is the leading suspect. Reaching the CCC in EDIABAS mode (identification, faults, coding) becomes the next software task.
 
 ## Limitations
 
 - The job descriptions come from a January 2006 PRG. A CID with software 0.17.231 might behave differently from what they say.
 - The risk labels in the script are heuristics. Everything above was checked by reading each job's description, not by running it.
 - Klemme15's ability to run individual jobs with arguments, and the EdiabasLib API, haven't been checked.
-- Whether the start-up flash shows a picture hasn't been recorded.
 - A manual CCC reboot (holding both eject buttons and the volume knob) is a separate experiment. Record screen and audio behavior before and after.
