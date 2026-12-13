@@ -43,7 +43,7 @@ Two **safety items** need physical checks before the car is driven normally: the
 - **CID (display), CID_90:** powered at 14.2 V, warm (board 43 °C), communicating, and reporting **A468 "No LVDS signal"** (active). A46D (stored) records a CID fault caused by the head unit resetting. The screen is completely black.
 - **CCC (head unit):** a 2010-built replacement unit, likely from the 2019–2020 repair history. It reports only one stored fault, E1CF (instrument cluster sender failure). It doesn't log a video fault. It hasn't been reached in EDIABAS mode yet.
 - **Audio:** Logic7 amplifier is fault-free, MOST ring light at full power, and FM/CD play. The CCC's audio path is healthy.
-- **Assessment:** the problem is most likely in the **LVDS video link** (cable or connectors) or the **CCC's video output**, rather than the display. Next step: [LVDS inspection](case-study.md#next-steps).
+- **Assessment:** the problem is most likely in the **LVDS video link** (cable or connectors) or the **CCC's video output**, rather than the display. Next step: [LVDS inspection](lvds-inspection.md).
 
 ### Electrical and battery
 - **Charging is healthy:**

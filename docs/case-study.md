@@ -72,7 +72,7 @@ Open question: the CID reports a backlight PWM of 997, yet the screen shows no g
 A46D supports the reported head unit resets.
 
 ## Next steps
-1. Inspect the LVDS cable and both connectors (CCC and CID) with ignition off, battery handling per BMW procedure: seating, bent pins, corrosion, cable damage behind the dash.
+1. Inspect the LVDS cable and both connectors (CCC and CID) following [LVDS inspection](lvds-inspection.md), ignition off, battery handling per BMW procedure: seating, bent pins, corrosion, cable damage behind the dash.
 2. If available, test with a known-good LVDS cable or a known-good compatible CCC (the spare's compatibility with this car is unverified).
 3. Get CCC readings in EDIABAS mode (retry, or investigate why Klemme15 skips 0x63/0xA0/0x62).
 4. Repeat scan on a fully charged battery to check whether CID absence engine-off is repeatable.
