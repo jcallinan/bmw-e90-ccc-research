@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-13
 **Vehicle:** 2006 BMW 325xi (E90), N52 engine, xDrive, CCC Professional with 8.8-inch CID, Logic7
-**Method:** five read-only scans with Klemme15 0.99.54 over a K+DCAN cable: three in native mode, two in EDIABAS mode. Scans covered ignition on with the engine off, and the engine running at idle. Supporting detail is in the [case study](case-study.md).
+**Method:** six read-only scans with Klemme15 0.99.54 over a K+DCAN cable: four in native mode (one kept only in Klemme15's history), two in EDIABAS mode. All results: [Klemme15 results](klemme15-results.md). Scans covered ignition on with the engine off, and the engine running at idle. Supporting detail is in the [case study](case-study.md).
 **Limits:** no faults were cleared and nothing was written. No physical inspection, test drive or electrical measurement has been done yet. Each module's fault memory may hold faults from years ago. "Stored" means logged at some point, not necessarily present now. Background ("shadow/info") entries are listed only where they add context. The VIN, mileage and registration date are withheld.
 
 ## Overall
@@ -41,7 +41,7 @@ Two **safety items** need physical checks before the car is driven normally: the
 
 ### Infotainment (this project's focus)
 - **CID (display), CID_90:** powered at 14.2 V, warm (board 43 °C), communicating, and reporting **A468 "No LVDS signal"** (active). A46D (stored) records a CID fault caused by the head unit resetting. The screen is completely black.
-- **CCC (head unit):** a 2010-built replacement unit, likely from the 2019–2020 repair history. It reports only one stored fault, E1CF (instrument cluster sender failure). It doesn't log a video fault. It hasn't been reached in EDIABAS mode yet.
+- **CCC (head unit):** a 2010-built replacement unit, likely from the 2019–2020 repair history. It reports only one stored fault, E1CF. Klemme15 labelled it "instrument cluster sender failure"; the CCC's own file calls it a MOST registry fault ("central registry is faulty"). It doesn't log a video fault. It hasn't been reached in EDIABAS mode yet.
 - **Audio:** Logic7 amplifier is fault-free, MOST ring light at full power, and FM/CD play. The tested audio path works; complete MOST health is not established.
 - **Assessment:** the problem is most likely in the **LVDS video link** (cable or connectors) or the **CCC's video output**, as initial test priorities; CID receiver and backlight faults remain possible. Next step: [LVDS inspection](lvds-inspection.md).
 
@@ -51,8 +51,8 @@ Two **safety items** need physical checks before the car is driven normally: the
   - alternator target 15.1 V
   - battery warning light goes out after start
 - **The battery has a history of going low:**
-  - Klemme15 groups CAS A0B2, EKPS 62A8 (terminal 30 break) and FZD 9444 (undervoltage) as one past low-voltage event.
-  - The cluster history includes "Charge the battery".
+  - Klemme15 groups CAS A0B2, EKPS 62A8 (terminal 30 break) and FZD 9444 (undervoltage) as one past low-voltage event. The freeze frames show two: FZD 9444 at 137,392 km, and CAS A0B2 with EKPS 62A8 (11.5 V) at 251,576 km.
+  - The cluster history includes "Charge the battery" at today's odometer reading, so the battery went low recently.
   - At idle the alternator delivered 37 A with a raised target voltage, consistent with a depleted or cold battery taking charge.
 - **Not yet known:** whether the battery is weak, or whether something stays awake and drains it after the car is locked. The head unit is a candidate (A46D, history of reboots). It needs a parked-current measurement with a clamp meter (Klemme15's Battery drain finder covers the procedure). Battery age and capacity haven't been recorded.
 

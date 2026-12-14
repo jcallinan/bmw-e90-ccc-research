@@ -6,12 +6,14 @@
 - The current CCC (the 2010 unit) was the first to bring audio back. **The screen has never shown a picture with this unit** (owner, 2026-12-13).
 - Historical rebooting and battery drain.
 - Current donor plays FM and CD reliably through Logic7.
-- Original 8.8-inch display briefly flashes white then goes dark.
+- Original 8.8-inch display lights with an even glow at power-up (no logo or image), then goes dark.
 
 ## Hypotheses
 CID internal failure, interrupted power/control, LVDS fault, donor coding mismatch or CCC video subsystem failure. Working audio does not establish working video.
 
 ## Results
+
+Every Klemme15 result from 13 December is collected in [Klemme15 results](klemme15-results.md): all six quick tests, freeze-frame data, and a fault timeline by mileage. That document corrects three points below.
 
 ### Scan 001 — 2026-12-13, Klemme15 0.99.54 native mode, read-only
 Cable and setup: [cable test 001](cable-test-001.md). Full reports kept privately (contain VIN); not published.
@@ -39,12 +41,12 @@ The installed head unit is not the documented spare (6 974 917) and its 2010 dat
 |---|---|---|---|
 | CID | A468 | **Active** | Error in the video signal (*Fehler im Videosignal*). Module variant likely CID_90; on CID_87 the same code means external cable break. |
 | CID | A46D | Stored | CID malfunction caused by head unit reset. |
-| Head unit | E1CF | Stored | KOMBI sender failure. |
+| Head unit | E1CF | Stored | Shown as "KOMBI sender failure", a text from a different radio module. CCC_60's own text: **"Central registry is faulty"**, a MOST network fault: the devices found on the ring don't match the CCC's coded target configuration ([details](klemme15-results.md#ccc-what-it-logged)). |
 
 Observation at time of scan: CID screen blank with engine running and A468 active.
 
 **Other findings (context, not CCC):**
-- Klemme15 groups CAS A0B2, EKPS and FZD supply faults as one past low-voltage event; cluster history includes "Charge the battery". Consistent with reported battery drain.
+- Klemme15 groups CAS A0B2, EKPS and FZD supply faults as one past low-voltage event. The freeze frames show two events: the FZD entry is at 137,392 km, and the CAS and EKPS entries are at 251,576 km. The cluster's "Charge the battery" message is at today's odometer reading. Consistent with reported battery drain.
 - Charging normal with engine running; battery warning lamp extinguished after start.
 - DME readings at idle (16:04, ambient ~46 °F, oil ~117 °F): battery voltage 14.34 V; IBS-measured battery voltage 14.87 V (IBS responding); alternator target 15.1 V; alternator current 37 A. High target and current suggest a cold and/or depleted battery being recharged. The ~0.5 V difference between IBS and DME values is noted but unexplained (may be sampling, not a wiring drop). No state-of-charge or parked-current values available in native mode.
 - Active: FZD A670 (rain/light sensor), JBE A6CF (AUC sensor), DSC C998 (wheel tolerance calibration), VGSG 54C6 (transfer case oil wear). Check Control: flat tyre (red), stability control, washer fluid, CC 77 (not identified; only the washer fluid message and the red tyre warning symbol were visible on the dash).
@@ -77,7 +79,7 @@ A46D supports the reported head unit resets.
 - **Connector seating or pins are a close second.** The plugs have been disturbed several times, and this is cheap to check.
 - **A failed cable is the least likely.** It's a passive part that was untouched apart from the plugging. This assumes the screen worked with the original CCC before it died; to confirm.
 
-The CID logged A468 at 247,072 km, against about 252,500 km now. It's unconfirmed whether that mileage is the first or the most recent occurrence. If it is the first, the loss of video dates from around the CCC failure and swaps.
+The CID logged A468 at 247,072 km, against about 252,500 km now. That mileage doesn't date the loss of video (corrected 2026-12-13). Faults in five unrelated modules were all recorded within 24 km of it, so the fault memories were most likely cleared then, or the battery reconnected after a long time off the road. A468 has been active since, with its counter at the maximum of 255. The CID also saw two head unit resets at 251,248 km, and a supply interruption followed at 251,576 km ([timeline](klemme15-results.md#fault-timeline-ediabas-freeze-frames)).
 
 The CCC-A test picture and a read of the CCC's coding (stored VIN, `C_FG_LESEN`) are now the most informative next tests. Both need a way to address the CCC files directly.
 

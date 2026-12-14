@@ -51,7 +51,7 @@ Klemme15's Readings page (EDIABAS mode) had already run `STATUS_KLEMME_R`, `STAT
 | Supply (`STAT_12V`) | 14.175 V | Healthy |
 | LCD temperature (raw AD) | 242 | Unscaled |
 
-The A468 and A46D freeze frames also carry a "current LCD lighting time" counter: 14,347,389 s at 247,072 km (A468) and 14,765,033 s at 251,248 km (A46D). That is about 116 hours more in 4,176 km, so the counter kept running after A468 was first logged. It probably counts time the display is meant to be lit, not light actually emitted, so it is supporting evidence only.
+The A468 and A46D freeze frames also carry a "current LCD lighting time" counter: 14,347,389 s at 247,072 km (A468) and 14,765,033 s at 251,248 km (A46D). That is about 116 hours more in 4,176 km, so the counter kept running after A468 was recorded. It probably counts time the display is meant to be lit, not light actually emitted, so it is supporting evidence only.
 
 **Owner observation (2026-12-13):** the screen very obviously lights up for a moment when it powers on, then goes dark again. **The backlight and its driver work.** The CID switches the light off on its own shortly afterwards, presumably because it detects no video (A468). `STAT_PWM` still reads 997 while it's dark, so that value is the brightness setting, not proof the light is on. A forced-brightness test would tell us nothing new.
 
@@ -75,7 +75,7 @@ What the test picture could show:
 
 **Read-only jobs worth having once the CCC is reachable** (none read yet):
 - **Coding:** `C_FG_LESEN`, `C_CI_LESEN`, `C_C_LESEN` in all three files (stored VIN, coding index, coding data). This supports the roadmap's coding comparison.
-- **Fault memory:** `FS_LESEN`, `IS_LESEN` on CCC-A and the gateway. Native mode read the host's faults (E1CF only), and the CCC-A reported none.
+- **Fault memory:** `FS_LESEN`, `IS_LESEN` on all three. Native mode read the host's faults: E1CF only, which CCC_60 describes as a MOST registry fault ("central registry is faulty"), not the "KOMBI sender failure" Klemme15 showed. The CCC-A reported none.
 - **CCC-A:** `STATUS_AKTIVE_APPLIKATION` (which application is running), `STATUS_AUDIO`, `STATUS_MIXER`.
 - **Gateway:** `STATUS_ALL_ADC_VALUES` (internal 1.5 / 1.8 / 3.3 / 5 / 8 V supplies and supply voltage), `STATUS_LUEFTER` (fan speed), `STATUS_PWB_TEMP` and `STATUS_FOT_TEMP` (power board and fibre-optic temperatures), `STATUS_MOST_CONFIG`, `STATUS_GATEWAY_MOST_DEVICES`, `STATUS_EXT_ILLUMINATION`.
 - **Host:** `STATUS_DVD_TEMPERATURE`, `STATUS_DRIVE_CD`, `STATUS_DRIVE_DVD`.
@@ -115,6 +115,7 @@ $jobs = @(
   'CCC_60 C_FG_LESEN', 'CCCA60 C_FG_LESEN', 'CCCG60 C_FG_LESEN',     # VIN stored in each part (7 characters)
   'CCC_60 C_CI_LESEN', 'CCCA60 C_CI_LESEN', 'CCCG60 C_CI_LESEN',     # coding index
   'CCC_60 FS_LESEN', 'CCCA60 FS_LESEN', 'CCCG60 FS_LESEN',           # fault memory (read only)
+  'CCC_60 IS_LESEN', 'CCCA60 IS_LESEN', 'CCCG60 IS_LESEN',           # info memory (read only)
   'CCCA60 STATUS_AKTIVE_APPLIKATION', 'CCCA60 STATUS_LESEN_SYSTEM_AUDIO',
   'CCCG60 STATUS_ALL_ADC_VALUES', 'CCCG60 STATUS_LUEFTER', 'CCCG60 STATUS_PWB_TEMP',
   'CCCG60 STATUS_FOT_TEMP', 'CCCG60 STATUS_MOST_CONFIG', 'CCCG60 STATUS_GATEWAY_MOST_DEVICES'
@@ -131,7 +132,9 @@ The output file is in `private/` because it contains the VIN. What to look at:
 - **`STATUS_LESEN_SYSTEM_AUDIO`:** should say Logic7 / Top-HiFi for this car.
 - **`STATUS_AKTIVE_APPLIKATION`:** shows whether the application unit is running an application at all.
 - **`STATUS_ALL_ADC_VALUES`, `STATUS_LUEFTER` and the temperatures:** health of the CCC's internal supplies, fan and power board.
-- **`FS_LESEN` on CCC-A and the gateway:** any video, display or internal faults.
+- **`CCC_60 FS_LESEN`:** the mileage and "diagnostic address" (which MOST device) for E1CF, the host's MOST registry fault ([results](klemme15-results.md#ccc-what-it-logged)).
+- **`FS_LESEN` on CCC-A and the gateway:** any internal faults. The CCC-A's fault list has no video entries, so a clean result doesn't clear the picture.
+- **`IS_LESEN`:** head unit resets ("device received reset"), MOST light events and their mileages. Compare with the CID's A46D (two head unit resets at 251,248 km).
 
 `C_C_LESEN` (full coding data) needs a binary request buffer that NCS Expert builds. Leave the coding backup to NCS Expert.
 
