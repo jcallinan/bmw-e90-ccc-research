@@ -154,15 +154,20 @@ The freeze frames give the mileage at which each fault was recorded. Entries sho
 | 248,384 | PGS A08C | Comfort access antennas (22 times) |
 | **251,248** | **CID A46D** | Head unit reset seen by the CID (2 times) |
 | 251,312 | PGS A097 | Comfort access wake-up, no response |
-| **251,576** | CAS A0B2, EKPS 62A8, DSC 5EBA, DSC 94BB | CAS supply fault; terminal 30 interrupted (11.5 V); steering angle sensor lost its centre |
+| **251,576** | CAS A0B2, EKPS 62A8, DSC 5EBA, DSC 94BB | Battery disconnect (owner): CAS supply fault; terminal 30 interrupted (11.5 V); steering angle sensor lost its centre |
 | 251,832 | CAS A116 | Steering lock abort |
 | 252,192 | DME 2A99, 2A98 | Camshaft/crankshaft correlation, cold engine (oil 15 °C) |
 | 252,216–252,488 | Cluster | Flat tyre warning, 37 times |
 | ~252,500 (current) | Cluster | Charge the battery, key battery low, steering lock, emergency call failed |
 
 Reading the timeline:
-- **247,072 km marks the start of the current record, not the loss of video.** Six faults in five unrelated modules were all recorded within 24 km of each other. The likeliest explanation is that the fault memories were cleared around then, or the battery was reconnected after a long time off the road. Conditions already present were then logged straight away. A468 has been active ever since, and its counter has reached its maximum. This corrects the case study's earlier reading.
-- **251,248 and 251,576 km.** The CID saw two head unit resets at 251,248 km. A supply interruption followed about 330 km later, with the steering angle sensor losing its centre at the same moment, as it does when the battery is disconnected. If the CCC was swapped or replugged, or the battery disconnected, around then, these entries match that work.
+- **247,072 km: one event hit five unrelated modules, cause unknown.** Six faults (CID, DSC, transfer case, CAS, roof module) were all recorded within 24 km of each other. The owner confirms the fault memories weren't cleared and the car wasn't laid up around then (2026-12-13). That leaves two readings:
+  - **Something electrical happened at 247,072 km** that the owner may not have noticed: a flat battery, jump start or battery work, perhaps fitting this CCC. A468 may then have started at that point. That would fit "the screen has never worked with this unit", if this CCC was fitted around then.
+  - **These modules store the latest occurrence, not the first.** In that case the mileage says nothing about when the fault started.
+
+  The owner estimates this CCC was fitted at about 149,000 miles (about 239,800 km). That's roughly 7,300 km **before** 247,072 km, and the screen has never worked with this unit. So "No LVDS signal" was very likely occurring before 247,072 km, which rules out the first reading for the CID. **The mileage doesn't date the video loss.** The CID's freeze frame isn't refreshed on every occurrence either. A468 is active at every start, yet its frame still shows 247,072 km, not today's mileage. The frame may stop updating once the counter reaches 255. The shared event at 247,072 km remains unexplained, and it isn't needed to explain the display fault.
+- **251,576 km: battery disconnect (owner confirmed).** It explains the CAS supply fault, the fuel pump's terminal 30 break, and the steering angle sensor losing its centre.
+- **251,248 km: the head unit reset twice on its own.** These resets are about 330 km before the battery disconnect, so the disconnect doesn't explain them. They fit the reported history of head unit reboots. The CCC's own info memory (`CCC_60 IS_LESEN`, now in the read-only plan) should list its resets with mileages.
 - **Klemme15's "past low-voltage event" mixes two eras.** The FZD undervoltage entry is at 137,392 km. The CAS and fuel pump supply entries are at 251,576 km.
 - **The battery warnings are recent.** "Charge the battery" and "key battery low" were logged at about 156,899 mi, which is today's odometer reading. They may date from this session's engine-off scan. Charge the battery before the next session.
 - **Fault states that changed during the session:**
@@ -200,16 +205,18 @@ Main fault memory only. Background (info) entries are summarized above or in [ve
 - **Unchanged:** the CID is healthy and receives no video. The suspects remain the CCC's video output (including its coding and software), the connectors, and the cable.
 - **New:** the CCC's only fault is a MOST configuration mismatch. The CCC compares the ring against a coded device list, so this makes the coding read more valuable. The read-only plan already reads the stored VIN, the coding index, the fault memory and the gateway's MOST configuration. It now also reads the info memory of all three CCC modules (`IS_LESEN`). CCC_60's info memory can show head unit resets and MOST light events, with mileages.
 - **New:** the CCC-A's clean fault memory doesn't clear its video output. Its fault list has no video entries.
+- **New:** the head unit reset twice by itself at 251,248 km, not during battery work. That's a second sign of CCC instability, alongside the reboot history.
 - **Corrected:**
-  - A468's mileage doesn't date the loss of video.
   - E1CF isn't a cluster fault.
-  - The "single low-voltage event" is two events far apart.
+  - The "single low-voltage event" is two events far apart. The later one was a battery disconnect.
+  - A468's mileage marks an event shared with four other modules, not the start of the video loss. This CCC was fitted about 7,300 km earlier.
 
-## Questions for the owner
+## Owner answers and open questions
 
-1. Were the fault memories cleared, or was the car laid up, around 247,000 km?
-2. What happened around 251,200–251,600 km? For example a CCC swap, connector work, or the battery being disconnected.
-3. Did the screen ever work with the original CCC? (Still open from the case study.)
+1. Fault memories cleared, or car laid up, around 247,000 km? **No** (owner, 2026-12-13).
+2. What happened around 251,200–251,600 km? **Battery disconnect** (owner, 2026-12-13). It accounts for the 251,576 km entries, but not the head unit resets at 251,248 km.
+3. When was the current CCC fitted? **Maybe about 149,000 miles (about 239,800 km)** (owner estimate, 2026-12-13), before the 247,072 km event.
+4. Open: did the screen ever work with the original CCC?
 
 ## Limitations
 

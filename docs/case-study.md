@@ -79,7 +79,9 @@ A46D supports the reported head unit resets.
 - **Connector seating or pins are a close second.** The plugs have been disturbed several times, and this is cheap to check.
 - **A failed cable is the least likely.** It's a passive part that was untouched apart from the plugging. This assumes the screen worked with the original CCC before it died; to confirm.
 
-The CID logged A468 at 247,072 km, against about 252,500 km now. That mileage doesn't date the loss of video (corrected 2026-12-13). Faults in five unrelated modules were all recorded within 24 km of it, so the fault memories were most likely cleared then, or the battery reconnected after a long time off the road. A468 has been active since, with its counter at the maximum of 255. The CID also saw two head unit resets at 251,248 km, and a supply interruption followed at 251,576 km ([timeline](klemme15-results.md#fault-timeline-ediabas-freeze-frames)).
+The CID logged A468 at 247,072 km, against about 252,500 km now. Faults in five unrelated modules were all recorded within 24 km of that mileage, so it marks one shared electrical event. The owner confirms the memories weren't cleared and the car wasn't laid up then. This CCC was fitted at about 149,000 miles (about 239,800 km, owner estimate), roughly 7,300 km before that event, and it has never shown a picture. So the mileage doesn't date the video loss, and the event is unexplained. A468 has been active since, with its counter at the maximum of 255. Its freeze frame hasn't updated since 247,072 km.
+
+The supply interruption at 251,576 km was a battery disconnect (owner). The CID's two head unit resets at 251,248 km came about 330 km earlier, so they were spontaneous, which matches the reboot history ([timeline](klemme15-results.md#fault-timeline-ediabas-freeze-frames)).
 
 The CCC-A test picture and a read of the CCC's coding (stored VIN, `C_FG_LESEN`) are now the most informative next tests. Both need a way to address the CCC files directly.
 
